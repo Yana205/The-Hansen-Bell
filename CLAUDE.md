@@ -1,0 +1,107 @@
+# CLAUDE.md — "The Hansen Bell" (working title)
+
+Gothic visual novel. One asylum, one night, three endings. Short and dense: 3 chapters, ~15-20 min per playthrough, built to be replayed.
+
+## Project docs
+
+These text files live in this project and are the source of truth for story and structure. Read them first; this file is the orientation map.
+
+- part1-reference-hansen-house.txt: the historical reference (Hansen House facts) + sources
+- part2-story-final-proposal.txt: the full story, characters, twist, branching, endings, visuals
+- part3-scene-flow.txt: the 8 scenes, 3 dialog chapters, minimal settings
+- part4-pandora-hearts-reference-study.txt: the PACE scene decode of Pandora Hearts ep.1 and the design principles taken from it
+- reference-night-courtyard.mp4 (add it if not yet in the repo): the night video of the real courtyard. Match its lighting and sky for every background.
+
+## Setting
+
+Hansen House, Jerusalem, 1900. A real former leper asylum (built 1887 as "Jesus Hilfe", run by German deaconess nurses). Historical facts to respect: separate men's and women's wings, a prayer room, underground cisterns, high walls, a doctor who visited only once a week. Leprosy meant lifelong isolation; "discharged" was almost never true.
+
+## Visual direction (from the reference night video of the real courtyard)
+
+The whole game happens at night. Study the reference frames and keep this exact mood:
+
+- Sky: deep blue-black with a teal cast, slow heavy clouds. Never pure black; the sky is a presence.
+- Light: warm amber-gold light spills from arches, doorways and a few windows onto the stone. Most windows stay dark.
+- Accent: one cold blue-white lit window per frame maximum. It reads as "wrong" and marks story-significant rooms.
+- Stone: Jerusalem limestone, arches, weathered paving. The building is beautiful and sick at the same time.
+- Figure: a lone small figure in the courtyard reads as loneliness, not horror. Horror comes from light and sound, not monsters on screen.
+- Contrast rule: warm = false safety (Lorenz's spaces). Cold blue = truth and danger (the cellar, the cistern).
+
+Backgrounds: the developer's own photos of Hansen House, converted to grayscale with manga screentone dots, color grading reapplied (amber/blue) so they read as manga backgrounds. Characters: clean lineart on top, Vampire Knight flavor — tall vertical panels, white nurse uniform vs black doctor's coat. The courtyard photo is the recurring stage frame; Endings 1 and 2 reuse it at the same camera angle.
+
+## Characters
+
+- Miriam (the player): young deaconess nurse. White head covering, long dark dress. Kind, curious, secretly keeps a sketchbook.
+- Dr. Lorenz: the visiting doctor. Long black coat, gloves he never removes, signet ring of "the Order" that funds the asylum. Calm, elegant, terrifying when polite.
+- Lev: a patient. Young, pale, bandaged hands, sleeves always down. Sits in the courtyard. Says things about his illness that don't add up.
+
+## The truth (spoiler; the player may never learn it)
+
+The leprosy is real, but the patients' blood keeps Lorenz young. He has been the visiting doctor since 1887. He truly cares for Miriam and truly harvests the others. Both are true at once. The evidence lives in the cistern: a patient register where "discharged" names appear again in a second column, in Lorenz's handwriting, dated decades apart.
+
+## Structure
+
+Settings (keep it minimal): Gate, Courtyard, Corridor, Doctor's room, + the Cistern (one secret room, entered at most once).
+
+Scenes:
+1. Gate (intro): Miriam arrives. Establishes 1900, walls, isolation. No choices.
+2. Courtyard, morning-of-night: meets Lev. Small choice: sketch him / ask about his bandages.
+3. Corridor, rounds: she hears a music box through the doctor's door. Choice: stop to listen / keep walking.
+4. Doctor's room: Lorenz. Charming, polite, wrong. The music box plays its lullaby.
+5. Courtyard, dusk: Lev warns her: "don't follow the bell." Choice: press him / let it go.
+6. Corridor, night: the bell rings. THE decision point: follow the bell / go to the cellar door / go back to bed (locks Ending 1).
+7. Cistern (only if she investigates): the patient register. The truth. Cold blue light.
+8. Courtyard, center: the finale.
+
+Chapters:
+- Ch 1 "Rounds": scenes 1-3. Meet everyone, the routine, Lev's first hints.
+- Ch 2 "The Visit": scenes 4-5. The doctor's day, the music box, Lev's warning.
+- Ch 3 "The Bell": scenes 6-8. The night, the choice, the truth, the ending.
+
+Endings:
+- Ending 1 (truth not found): courtyard center, Lorenz kisses and holds Miriam. Last panel: over his shoulder, the cellar door slightly open.
+- Ending 2 (truth found, confront): same courtyard, same pose, same camera angle, twisted. He takes Lev's heart (or Miriam's, if the player shielded Lev). Mirrors Ending 1.
+- Ending 3 (truth found, run): Miriam and Lev escape over the orchard wall at dawn. The only scene with daylight.
+
+## State flags (suggested)
+
+- `listened_music_box` (scene 3)
+- `pressed_lev` (scene 5)
+- `truth_found` (scene 7 entered)
+- `shielded_lev` (Ending 2 variant)
+- Ending select: `truth_found` + choice in scene 8.
+
+## Audio direction
+
+One motif: a music-box lullaby (the game's "Lacie"). Rules:
+- Plays clean in warm/safe scenes.
+- Warps and loops slightly when reality breaks (after the truth is found).
+- The night bell is a single deep strike; silence after it.
+- Emotional shifts happen through sound alone. No cutscenes needed.
+
+## Design principles (from the Pandora Hearts ep.1 reference study)
+
+1. One room transforms rather than changes: warm, then unsettling, through lighting, sound and slight distortion of objects.
+2. One anchor object (the music box) is the story trigger, the in-world music, and the player's interaction at once.
+3. Relationship twist, not plot twist: Lorenz knows Miriam in a way she doesn't understand; affection becomes threat in the same room.
+4. Loop: each playthrough, the player understands another layer.
+5. Sound carries the emotional shifts: the music box playing slightly wrong = reality breaking.
+6. Physical proof at the end: something stays after the scene "ends" (the cellar door left open).
+
+## Sources
+
+- Hansen House story: https://hansen.co.il/en/story
+- Wikipedia: https://en.wikipedia.org/wiki/Hansen_House_(Jerusalem)
+- NLI blog (Jerusalem lepers): https://blog.nli.org.il/en/jerusalem-city-of-lepers
+- Pandora Hearts ep.1 wiki: https://mochijun.fandom.com/wiki/Innocent_Calm_(Episode)
+- Lacie (song): https://mochijun.fandom.com/wiki/Lacie_(Song)
+- Pocket watch: https://mochijun.fandom.com/wiki/Jack_Vessalius%27_Pocket_Watch
+
+## Tech
+
+Engine: custom static web engine (no build step). See README.md.
+- All game content lives in `data/game.json` (or the Supabase `game_data` row if `engine/config.js` is filled). Engine code never contains story text.
+- `editor.html` = live editor with preview; persists via GitHub PAT commit, Supabase, or download.
+- Scene ids: s1_gate, s2_courtyard, s3_corridor, s4_doctor, s5_courtyard_dusk, s6_corridor_night, s7_cistern, s8_finale, e3_dawn. Endings: ending1, ending2, ending3.
+- Backgrounds: `assets/bg/` (placeholder SVGs from tools/gen-placeholder-bgs.mjs; real ones via tools/mangafy.html).
+Aspect: vertical-friendly panels encouraged (manga reading direction, top to bottom).

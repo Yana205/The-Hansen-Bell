@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hansen Bell · Editor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr; grid-template-columns: 250px 1fr minmax(320px, 38vw); background: #0d1116; color: #d8dde3; font: 13px/1.4 system-ui, sans-serif; }
+  header { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #151b22; border-bottom: 1px solid #253040; flex-wrap: wrap; }
+  header b { font-size: 14px; margin-right: 10px; }
+  header .sp { flex: 1; }
+  #status { color: #8fa; font-family: ui-monospace, monospace; font-size: 12px; }
+  button { background: #1f2a36; color: #d8dde3; border: 1px solid #34465a; padding: 5px 10px; border-radius: 4px; cursor: pointer; font: inherit; }
+  button:hover { background: #2a3a4c; }
+  button.primary { background: #6b4a1a; border-color: #b8873f; }
+  button.danger { border-color: #7a3030; color: #f9b; }
+  nav { overflow: auto; border-right: 1px solid #253040; padding: 8px 0; }
+  nav .grp { padding: 8px 12px 4px; color: #7f93a8; text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+  nav .item { padding: 3px 12px 3px 18px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  nav .item.panel { padding-left: 32px; color: #a9b5c2; }
+  nav .item:hover { background: #18212b; }
+  nav .item.sel { background: #2b3b4f; color: #fff; }
+  main { overflow: auto; padding: 14px 18px 80px; }
+  main h2 { margin: 0 0 4px; font-size: 16px; }
+  main .note { color: #c9a86a; margin-bottom: 12px; }
+  .row { display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: start; margin: 5px 0; }
+  .row label { color: #8ea2b6; padding-top: 5px; }
+  input, select, textarea { width: 100%; background: #0a0e12; color: #e6ebf0; border: 1px solid #2d3b4b; border-radius: 4px; padding: 5px 7px; font: inherit; }
+  textarea { min-height: 54px; resize: vertical; }
+  textarea.code { font-family: ui-monospace, monospace; font-size: 12px; min-height: 380px; }
+  fieldset { border: 1px solid #253040; border-radius: 6px; margin: 12px 0; padding: 8px 10px; }
+  legend { color: #c9a86a; padding: 0 6px; }
+  .card { border: 1px solid #253040; border-radius: 5px; padding: 6px 8px; margin: 6px 0; background: #10161c; }
+  .card .bar { display: flex; gap: 4px; justify-content: flex-end; }
+  .inline { display: flex; gap: 6px; }
+  .inline > * { flex: 1; }
+  aside { border-left: 1px solid #253040; display: flex; flex-direction: column; }
+  aside .bar { padding: 6px 8px; display: flex; gap: 6px; border-bottom: 1px solid #253040; }
+  iframe { flex: 1; border: 0; background: #000; }
+  .err { color: #f88; }
+  dialog { background: #151b22; color: #d8dde3; border: 1px solid #34465a; border-radius: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <b>Hansen Bell · Editor</b>
+  <span id="status">loading…</span>
+  <span class="sp"></span>
+  <button id="btnLogin">Log in (live)</button>
+  <button id="btnSave" class="primary" title="Ctrl/Cmd+S">Save live (Supabase)</button>
+  <button id="btnGit">Commit to GitHub</button>
+  <button id="btnDownload">Download game.json</button>
+  <button id="btnOpen">Open .json…</button>
+  <input id="fileOpen" type="file" accept=".json" hidden>
+</header>
+<nav id="tree"></nav>
+<main id="form"></main>
+<aside>
+  <div class="bar">
+    <button id="btnRestart">Restart</button>
+    <button id="btnHere">Play from here</button>
+    <a href="index.html" target="_blank"><button>Open game ↗</button></a>
+    <a href="tools/mangafy.html" target="_blank"><button>Mangafy photo ↗</button></a>
+  </div>
+  <iframe id="preview" src="index.html?dev=1"></iframe>
+</aside>
+
+<dialog id="loginDlg">
+  <form method="dialog">
+    <p>Supabase editor login (create the user in Supabase → Authentication → Users).</p>
+    <div class="row"><label>Email</label><input id="email" type="email" autocomplete="username"></div>
+    <div class="row"><label>Password</label><input id="pass" type="password" autocomplete="current-password"></div>
+    <p class="err" id="loginErr"></p>
+    <button value="cancel">Cancel</button> <button id="doLogin" value="ok" class="primary">Log in</button>
+  </form>
+</dialog>
+
+<script type="module">
+import { CONFIG } from './engine/config.js';
+import { loadGame, saveGame, supabase, uploadAsset, commitToGitHub, githubToken } from './engine/data.js';
+
+const $ = (s) => document.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e[k] = v; else if (k === 'value') e.value = v ?? ''; else e.setAttribute(k, v); } e.append(...kids.filter((k) => k != null)); return e; };
+const bc = new BroadcastChannel('hansen-live');
+let G, sel = { kind: 'meta' }, dirty = false;
+
+const LAYOUTS = ['full', 'tall', 'wide', 'inset'];
+const ANIMS = ['fade', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'zoom-in', 'zoom-out', 'shake', 'flicker', 'none'];
+const TINTS = ['', 'amber', 'blue', 'none'];
+const POSITIONS = ['', 'bottom', 'top', 'middle', 'left', 'right'];
+
+function status(msg, err) { $('#status').textContent = msg; $('#status').style.color = err ? '#f88' : '#8fa'; }
+
+// ---------- change pipeline: every edit -> broadcast to preview + local draft ----------
+let t;
+function changed(rebuildTree = false) {
+  dirty = true; status('unsaved changes · previewing live');
+  localStorage.setItem('hansen-editor-draft', JSON.stringify(G));
+  clearTimeout(t); t = setTimeout(() => bc.postMessage({ type: 'data', data: G }), 150);
+  if (rebuildTree) tree();
+}
+
+// ---------- generic field helpers ----------
+function field(label, obj, key, opts = {}) {
+  const { type = 'text', options, placeholder, json, onSet } = opts;
+  let input;
+  const val = obj[key];
+  const set = (v) => { if (v === '' || v === undefined) delete obj[key]; else obj[key] = v; onSet?.(v); changed(opts.tree); };
+  if (options) {
+    input = h('select', { onchange: () => set(input.value) }, ...options.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o || '—']; const op = h('option', { value: v }, l); if (String(val ?? '') === String(v)) op.selected = true; return op; }));
+  } else if (json) {
+    input = h('textarea', { value: val == null ? '' : JSON.stringify(val), placeholder: placeholder || '{"flag": true}' });
+    input.oninput = () => { try { set(input.value.trim() ? JSON.parse(input.value) : undefined); input.style.borderColor = ''; } catch { input.style.borderColor = '#a33'; } };
+  } else if (type === 'textarea') {
+    input = h('textarea', { value: val, placeholder: placeholder || '' }); input.oninput = () => set(input.value);
+  } else if (type === 'checkbox') {
+    input = h('input', { type: 'checkbox' }); input.checked = !!val; input.style.width = 'auto'; input.onchange = () => set(input.checked);
+  } else {
+    input = h('input', { type, value: val, placeholder: placeholder || '' });
+    input.oninput = () => set(type === 'number' ? (input.value === '' ? undefined : +input.value) : input.value);
+  }
+  const row = h('div', { class: 'row' }, h('label', {}, label), opts.upload ? h('div', { class: 'inline' }, input, uploadBtn(input, set, opts.upload)) : input);
+  return row;
+}
+
+function uploadBtn(input, set, folder) {
+  const f = h('input', { type: 'file', hidden: '' });
+  f.onchange = async () => {
+    const file = f.files[0]; if (!file) return;
+    try { status('uploading…'); const url = await uploadAsset(file, folder); input.value = url; set(url); status(url.startsWith('http') ? 'uploaded' : `committed ${url} to GitHub · run git pull to see it in local preview`); }
+    catch (e) { status(`upload failed: ${e.message}. Or copy the file into assets/${folder}/ and type its path.`, true); }
+  };
+  const b = h('button', { style: 'flex:0 0 auto', onclick: () => f.click() }, 'Upload'); b.append(f); return b;
+}
+
+function jsonBlock(title, obj, key) {
+  const ta = h('textarea', { class: 'code', value: JSON.stringify(obj[key], null, 2) });
+  const err = h('div', { class: 'err' });
+  ta.oninput = () => { try { obj[key] = JSON.parse(ta.value); err.textContent = ''; changed(true); } catch (e) { err.textContent = e.message; } };
+  return h('fieldset', {}, h('legend', {}, title), ta, err);
+}
+
+const charOpts = () => ['', ...Object.keys(G.characters || {})];
+const styleOpts = () => ['', ...Object.keys(G.styles || {})];
+const fontOpts = () => ['', ...Object.keys(G.fonts || {})];
+const trackOpts = () => [['', '(inherit)'], ['null', '(silence)'], ...Object.keys(G.audio || {}).map((k) => [k, k])];
+const settingOpts = () => ['', ...Object.keys(G.settings || {})];
+
+// ---------- tree ----------
+function tree() {
+  const n = $('#tree'); n.innerHTML = '';
+  const item = (label, s, cls = '') => {
+    const d = h('div', { class: `item ${cls}` }, label);
+    if (JSON.stringify(s) === JSON.stringify(sel)) d.classList.add('sel');
+    d.onclick = () => { sel = s; tree(); form(); if (s.kind === 'panel') jump(s.scene, s.index); else if (s.kind === 'scene') jump(s.scene, 0); };
+    n.append(d);
+  };
+  n.append(h('div', { class: 'grp' }, 'Game'));
+  [['meta', 'Meta'], ['styles', 'Text styles & fonts'], ['audio', 'Music & SFX'], ['characters', 'Characters'], ['settings', 'Settings (backgrounds)'], ['flow', 'Chapters, flags, endings'], ['raw', 'Raw JSON']].forEach(([k, l]) => item(l, { kind: k }));
+  for (const ch of G.chapters || []) {
+    n.append(h('div', { class: 'grp' }, ch.title));
+    for (const sid of ch.scenes) sceneItems(sid);
+  }
+  const orphan = Object.keys(G.scenes).filter((s) => !(G.chapters || []).some((c) => c.scenes.includes(s)));
+  if (orphan.length) { n.append(h('div', { class: 'grp' }, 'Other scenes')); orphan.forEach(sceneItems); }
+  n.append(h('div', { style: 'padding:10px 12px' }, h('button', { onclick: addScene }, '+ Scene')));
+  function sceneItems(sid) {
+    const sc = G.scenes[sid]; if (!sc) return;
+    item(`${sid} · ${sc.title || ''}`, { kind: 'scene', scene: sid });
+    sc.panels.forEach((p, i) => item(`${p.id || i}${p.branch ? ' ⑂' : ''}${p.choices ? ' ?' : ''}`, { kind: 'panel', scene: sid, index: i }, 'panel'));
+  }
+}
+
+function addScene() {
+  const id = prompt('Scene id (e.g. s9_garden)'); if (!id || G.scenes[id]) return;
+  G.scenes[id] = { title: id, setting: Object.keys(G.settings)[0], panels: [{ id: `${id}_p1`, layout: 'full', lines: [{ style: 'narration', text: '' }] }] };
+  sel = { kind: 'scene', scene: id }; changed(true); form();
+}
+
+// ---------- forms ----------
+function form() {
+  const f = $('#form'); f.innerHTML = '';
+  const k = sel.kind;
+  if (k === 'meta') {
+    f.append(h('h2', {}, 'Meta'));
+    for (const [key, o] of [['title'], ['startScene', { options: Object.keys(G.scenes) }], ['aspect', { placeholder: '2/3' }], ['defaultFont', { options: fontOpts() }], ['textSpeed', { type: 'number', placeholder: 'chars per second, 0 = instant' }], ['warpAfterTruth', { type: 'checkbox' }]])
+      f.append(field(key, G.meta, key, o || {}));
+  } else if (k === 'styles') {
+    f.append(h('h2', {}, 'Text styles'), h('div', { class: 'note' }, 'Each line picks a style. box: dark | bubble | paper | none · align: center · font: a key from fonts below.'));
+    f.append(jsonBlock('styles', G, 'styles'), jsonBlock('fonts (Google Fonts css URL or any @font-face css)', G, 'fonts'));
+  } else if (k === 'audio') {
+    f.append(h('h2', {}, 'Music & SFX'), h('div', { class: 'note' }, 'warp: true = plays slightly wrong. Empty url on a warp track warps "lullaby".'));
+    for (const [key, a] of Object.entries(G.audio)) {
+      f.append(h('fieldset', {}, h('legend', {}, key), field('url', a, 'url', { upload: 'audio' }), field('volume', a, 'volume', { type: 'number' }), field('loop', a, 'loop', { type: 'checkbox' }), field('warp', a, 'warp', { type: 'checkbox' }), field('note', a, 'note')));
+    }
+    f.append(h('button', { onclick: () => { const id = prompt('Track id'); if (id) { G.audio[id] = { url: '', loop: true, volume: 0.6 }; changed(); form(); } } }, '+ Track'));
+  } else if (k === 'characters') {
+    f.append(h('h2', {}, 'Characters'));
+    for (const [key, c] of Object.entries(G.characters)) {
+      const fs = h('fieldset', {}, h('legend', {}, key), field('name', c, 'name'), field('name color', c, 'color'));
+      for (const pose of Object.keys(c.sprites)) fs.append(field(`sprite: ${pose}`, c.sprites, pose, { upload: 'chars', placeholder: 'transparent PNG' }));
+      fs.append(h('button', { onclick: () => { const p = prompt('Pose name (e.g. smile, angry)'); if (p) { c.sprites[p] = ''; changed(); form(); } } }, '+ Pose'));
+      f.append(fs);
+    }
+  } else if (k === 'settings') {
+    f.append(h('h2', {}, 'Settings (backgrounds)'), h('div', { class: 'note' }, 'tint: amber = warm false safety · blue = truth/danger. screentone: 0–1 dot overlay.'));
+    for (const [key, s] of Object.entries(G.settings)) {
+      f.append(h('fieldset', {}, h('legend', {}, key), field('name', s, 'name'), field('bg image', s, 'bg', { upload: 'bg' }), field('tint', s, 'tint', { options: TINTS }), field('screentone', s, 'screentone', { type: 'number' })));
+    }
+    f.append(h('button', { onclick: () => { const id = prompt('Setting id'); if (id) { G.settings[id] = { name: id, bg: '', tint: 'amber' }; changed(); form(); } } }, '+ Setting'));
+  } else if (k === 'flow') {
+    f.append(h('h2', {}, 'Chapters, flags, endings'), jsonBlock('chapters', G, 'chapters'), jsonBlock('flags (initial values)', G, 'flags'), jsonBlock('endings', G, 'endings'));
+  } else if (k === 'raw') {
+    f.append(h('h2', {}, 'Raw JSON (whole game)'));
+    const holder = { g: G }; const b = jsonBlock('game', holder, 'g');
+    b.querySelector('textarea').style.minHeight = '75vh';
+    b.querySelector('textarea').oninput = (e) => { try { G = JSON.parse(e.target.value); changed(true); } catch {} };
+    f.append(b);
+  } else if (k === 'scene') sceneForm(f);
+  else if (k === 'panel') panelForm(f);
+}
+
+function sceneForm(f) {
+  const sc = G.scenes[sel.scene];
+  f.append(h('h2', {}, `Scene ${sel.scene}`), h('div', { class: 'note' }, sc.note || ''));
+  f.append(field('title', sc, 'title', { tree: true }), field('setting', sc, 'setting', { options: settingOpts() }), field('note', sc, 'note', { type: 'textarea' }), field('next scene', sc, 'next', { options: ['', ...Object.keys(G.scenes)] }));
+  sc.music ??= {};
+  f.append(h('fieldset', {}, h('legend', {}, 'music on enter'), musicFields(sc.music)));
+  f.append(field('onEnter', sc, 'onEnter', { json: true, placeholder: '{"set": {"truth_found": true}}' }));
+  f.append(h('div', { class: 'inline', style: 'margin-top:12px' },
+    h('button', { onclick: () => { sc.panels.push({ id: `${sel.scene}_p${sc.panels.length + 1}`, layout: 'full', lines: [{ style: 'narration', text: '' }] }); changed(true); } }, '+ Panel'),
+    h('button', { class: 'danger', onclick: () => { if (confirm(`Delete scene ${sel.scene}?`)) { delete G.scenes[sel.scene]; sel = { kind: 'meta' }; changed(true); form(); } } }, 'Delete scene')));
+}
+
+function musicFields(m) {
+  const sel = h('select', {}, ...trackOpts().map(([v, l]) => { const o = h('option', { value: v }, l); if ((m.track === null ? 'null' : m.track ?? '') === v) o.selected = true; return o; }));
+  sel.onchange = () => { if (sel.value === '') delete m.track; else m.track = sel.value === 'null' ? null : sel.value; changed(); };
+  return h('div', {}, h('div', { class: 'row' }, h('label', {}, 'track'), sel), field('fade (s)', m, 'fade', { type: 'number' }), field('volume', m, 'volume', { type: 'number' }));
+}
+
+function panelForm(f) {
+  const sc = G.scenes[sel.scene], p = sc.panels[sel.index];
+  f.append(h('h2', {}, `${sel.scene} › ${p.id || sel.index}`), h('div', { class: 'note' }, sc.note || ''));
+  f.append(h('div', { class: 'inline' },
+    h('button', { onclick: () => move(-1) }, '↑ Move up'), h('button', { onclick: () => move(1) }, '↓ Move down'),
+    h('button', { onclick: () => { sc.panels.splice(sel.index + 1, 0, { ...structuredClone(p), id: `${p.id}_copy` }); changed(true); } }, 'Duplicate'),
+    h('button', { class: 'danger', onclick: () => { if (confirm('Delete panel?')) { sc.panels.splice(sel.index, 1); sel = { kind: 'scene', scene: sel.scene }; changed(true); form(); } } }, 'Delete')));
+
+  f.append(h('fieldset', {}, h('legend', {}, 'Panel'),
+    field('id', p, 'id', { tree: true }), field('layout', p, 'layout', { options: LAYOUTS }),
+    field('bg override', p, 'bg', { upload: 'bg', placeholder: `default: setting "${sc.setting}"` }),
+    field('panel art', p, 'image', { upload: 'panels', placeholder: 'full illustrated panel (characters drawn in)' }),
+    field('art fit', p, 'imageFit', { options: ['', 'cover', 'contain'] }),
+    field('show if', p, 'if', { json: true }),
+    field('then goto', p, 'goto', { placeholder: 'panelId | scene:id | end:ending1 | @next (blank = next panel)' }),
+    field('branch', p, 'branch', { json: true, placeholder: '[{"if":{"truth_found":true},"goto":"panelId"}]' })));
+
+  p.anim ??= {}; p.filter ??= {};
+  f.append(h('fieldset', {}, h('legend', {}, 'Animation & look'),
+    field('enter anim', p.anim, 'in', { options: ANIMS }), field('duration (s)', p.anim, 'duration', { type: 'number' }), field('ken burns', p.anim, 'kenburns', { type: 'checkbox' }),
+    field('tint', p.filter, 'tint', { options: TINTS }), field('screentone', p.filter, 'screentone', { type: 'number', placeholder: '0–1' }), field('warp', p.filter, 'warp', { type: 'checkbox' })));
+
+  p.music ??= {};
+  f.append(h('fieldset', {}, h('legend', {}, 'Sound (on this panel)'), musicFields(p.music), field('sfx', p, 'sfx', { options: ['', ...Object.keys(G.audio)] })));
+
+  p.text ??= {};
+  f.append(h('fieldset', {}, h('legend', {}, 'Text layout override (all lines)'),
+    field('font', p.text, 'font', { options: fontOpts() }), field('size', p.text, 'size', { type: 'number' }), field('position', p.text, 'position', { options: POSITIONS }),
+    field('box', p.text, 'box', { options: ['', 'dark', 'bubble', 'paper', 'none'] }), field('color', p.text, 'color')));
+
+  // sprites
+  p.sprites ??= [];
+  const sp = h('fieldset', {}, h('legend', {}, 'Sprites'));
+  p.sprites.forEach((s, i) => sp.append(h('div', { class: 'card' },
+    h('div', { class: 'inline' }, field('char', s, 'char', { options: charOpts() }), field('pose', s, 'pose', { placeholder: 'neutral' })),
+    h('div', { class: 'inline' }, field('pos', s, 'pos', { placeholder: 'left|center|right|0-100' }), field('anim', s, 'anim', { options: ['', ...ANIMS] })),
+    h('div', { class: 'inline' }, field('scale', s, 'scale', { type: 'number' }), field('flip', s, 'flip', { type: 'checkbox' })),
+    h('div', { class: 'bar' }, h('button', { class: 'danger', onclick: () => { p.sprites.splice(i, 1); changed(); form(); } }, '✕')))));
+  sp.append(h('button', { onclick: () => { p.sprites.push({ char: Object.keys(G.characters)[0], pos: 'center' }); changed(); form(); } }, '+ Sprite'));
+  f.append(sp);
+
+  // lines
+  p.lines ??= [];
+  const ls = h('fieldset', {}, h('legend', {}, 'Lines'));
+  p.lines.forEach((l, i) => ls.append(h('div', { class: 'card' },
+    h('div', { class: 'inline' }, field('speaker', l, 'speaker', { options: charOpts() }), field('style', l, 'style', { options: styleOpts() })),
+    field('text', l, 'text', { type: 'textarea' }),
+    h('div', { class: 'inline' }, field('position', l, 'position', { options: POSITIONS }), field('speed', l, 'speed', { type: 'number', placeholder: 'cps' }), field('sfx', l, 'sfx', { options: ['', ...Object.keys(G.audio)] })),
+    h('div', { class: 'bar' },
+      h('button', { onclick: () => { if (i) { [p.lines[i - 1], p.lines[i]] = [p.lines[i], p.lines[i - 1]]; changed(); form(); } } }, '↑'),
+      h('button', { class: 'danger', onclick: () => { p.lines.splice(i, 1); changed(); form(); } }, '✕')))));
+  ls.append(h('button', { onclick: () => { p.lines.push({ text: '' }); changed(); form(); } }, '+ Line'));
+  f.append(ls);
+
+  // choices
+  const cs = h('fieldset', {}, h('legend', {}, 'Choices (shown after last line)'));
+  (p.choices || []).forEach((c, i) => cs.append(h('div', { class: 'card' },
+    field('label', c, 'label'), field('set flags', c, 'set', { json: true }), field('goto', c, 'goto', { placeholder: 'blank = next panel' }), field('show if', c, 'if', { json: true }),
+    h('div', { class: 'bar' }, h('button', { class: 'danger', onclick: () => { p.choices.splice(i, 1); if (!p.choices.length) delete p.choices; changed(true); form(); } }, '✕')))));
+  cs.append(h('button', { onclick: () => { (p.choices ??= []).push({ label: 'New choice' }); changed(true); form(); } }, '+ Choice'));
+  f.append(cs);
+
+  function move(d) {
+    const j = sel.index + d; if (j < 0 || j >= sc.panels.length) return;
+    [sc.panels[j], sc.panels[sel.index]] = [sc.panels[sel.index], sc.panels[j]]; sel.index = j; changed(true); form();
+  }
+}
+
+// ---------- preview ----------
+function jump(scene, panel) { $('#preview').src = `index.html?dev=1&scene=${encodeURIComponent(scene)}&panel=${panel}&t=${Date.now()}`; }
+$('#preview').onload = () => setTimeout(() => bc.postMessage({ type: 'data', data: G }), 300);
+$('#btnRestart').onclick = () => { $('#preview').src = `index.html?dev=1&t=${Date.now()}`; };
+$('#btnHere').onclick = () => sel.scene && jump(sel.scene, sel.index ?? 0);
+
+// ---------- persistence ----------
+async function refreshAuth() {
+  const sb = await supabase().catch(() => null);
+  if (!sb) { $('#btnLogin').textContent = 'Live: not configured'; $('#btnLogin').disabled = true; $('#btnSave').disabled = true; return; }
+  const { data } = await sb.auth.getSession();
+  $('#btnLogin').textContent = data.session ? `Logged in: ${data.session.user.email} (log out)` : 'Log in (live)';
+}
+$('#btnLogin').onclick = async () => {
+  const sb = await supabase(); const { data } = await sb.auth.getSession();
+  if (data.session) { await sb.auth.signOut(); return refreshAuth(); }
+  $('#loginDlg').showModal();
+};
+$('#doLogin').onclick = async (e) => {
+  e.preventDefault();
+  const sb = await supabase();
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value, password: $('#pass').value });
+  if (error) { $('#loginErr').textContent = error.message; return; }
+  $('#loginDlg').close(); refreshAuth();
+};
+async function saveLive() {
+  try { status('saving…'); await saveGame(G); dirty = false; status(`saved live ${new Date().toLocaleTimeString()} · every open game updates now`); }
+  catch (e) { status(`save failed: ${e.message}`, true); }
+}
+$('#btnSave').onclick = saveLive;
+addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveLive(); } });
+$('#btnGit').onclick = async () => {
+  const tok = githubToken(); if (!tok) return;
+  const msg = prompt('Commit message', 'Update game data from editor'); if (msg === null) return;
+  try { status('committing…'); const url = await commitToGitHub(G, tok.trim(), msg); status(`committed: ${url}`); }
+  catch (e) { status(`commit failed: ${e.message}`, true); if (/401|403/.test(e.message)) localStorage.removeItem('hansen-gh-pat'); }
+};
+$('#btnDownload').onclick = () => { const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(G, null, 2)], { type: 'application/json' })), download: 'game.json' }); a.click(); };
+$('#btnOpen').onclick = () => $('#fileOpen').click();
+$('#fileOpen').onchange = async (e) => { G = JSON.parse(await e.target.files[0].text()); changed(true); form(); };
+addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+// ---------- boot ----------
+const { data, source } = await loadGame();
+G = data;
+const draft = localStorage.getItem('hansen-editor-draft');
+if (draft && draft !== JSON.stringify(G) && confirm('An unsaved editor draft exists in this browser. Restore it?')) { G = JSON.parse(draft); dirty = true; }
+status(`loaded from ${source}${source === 'local' ? ' (data/game.json)' : ''}`);
+tree(); form(); refreshAuth();
+</script>
+</body>
+</html>

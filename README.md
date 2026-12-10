@@ -1,0 +1,50 @@
+# The Hansen Bell
+
+Gothic visual novel. Static web game: no build step, runs on GitHub Pages / Vercel / any static host.
+
+```
+index.html            the game
+editor.html           live editor (panels, text, layout, fonts, animations, music) with live preview
+data/game.json        ALL game content (scenes, panels, lines, choices, flags, audio, fonts, settings)
+engine/               engine.js · audio.js · data.js (load/save/live sync) · config.js · style.css
+assets/bg|panels|chars|audio
+tools/mangafy.html    photo → grayscale screentone + amber/blue grade (manga backgrounds)
+tools/gen-placeholder-bgs.mjs   regenerates the placeholder SVG backgrounds
+supabase/schema.sql   optional live backend
+```
+
+## Run locally
+
+```
+python3 -m http.server 8000      # then open http://localhost:8000/editor.html
+```
+
+`index.html?dev=1` shows a dev overlay (jump to any panel, toggle flags, ←/→ panels, R restart).
+`index.html?scene=s7_cistern&panel=0` starts at a specific panel.
+
+## Editing
+
+Open `editor.html`. Every change shows up instantly in the preview on the right (and in any game tab open in the same browser). Then persist it one of three ways:
+
+| Button | What it does | Setup |
+|---|---|---|
+| **Commit to GitHub** | Commits `data/game.json` to the repo; "Upload" buttons commit files into `assets/` | Fine-grained PAT: *Repository access → only The-Hansen-Bell*, *Contents: Read and write*. Pasted once, kept in that browser's localStorage. |
+| **Save live (Supabase)** | Writes to Supabase; every open copy of the game hot-reloads in real time; uploads go to Storage | Run `supabase/schema.sql`, fill `engine/config.js` (URL + publishable key), create an editor user, disable sign-ups |
+| **Download game.json** | Save the file and commit it yourself | none |
+
+The editor keeps an unsaved draft in localStorage and offers to restore it.
+
+## Data model (data/game.json)
+
+- **scene**: `title, setting, note, music {track, fade, volume}, onEnter {set:{flag:val}}, panels[], next`
+- **panel**: `id, layout (full|tall|wide|inset), bg, image (full illustrated panel), imageFit, anim {in, duration, kenburns}, filter {tint amber|blue|none, screentone 0-1, warp}, music, sfx, sprites[], lines[], choices[], if, goto, branch[]`
+- **line**: `speaker, style, text, position, speed, sfx, css`
+- **choice**: `label, set {flag:val}, goto, if`
+- **goto**: `panelId` · `scene:sceneId` · `end:endingId` · `@next` · blank = next panel. Panels whose `if` fails are skipped.
+- **anim.in**: fade, slide-up/down/left/right, zoom-in/out, shake, flicker, none
+- **audio**: `{url, loop, volume, warp}`. `warp: true` plays the track slightly wrong (detuned, wobbling); with an empty url it warps `lullaby`.
+- **styles**: named text styles (font, size, color, box dark|bubble|paper|none, italic, align). **fonts**: key → `{family, url}` (Google Fonts CSS URL).
+
+## Backgrounds
+
+`assets/bg/*.svg` are generated placeholders in the night palette (teal sky, amber arches, one cold window). To make the real ones: open `tools/mangafy.html`, drop a Hansen House photo, pick the grade (night / amber / blue / dawn), download, then set it as the setting's `bg` in the editor.

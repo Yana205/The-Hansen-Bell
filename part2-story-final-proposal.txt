@@ -1,0 +1,19 @@
+PART 2 - THE STORY, FINAL PROPOSAL
+
+Jerusalem, 1900. Miriam, a young deaconess, arrives to nurse at the Hansen asylum. Dr. Lorenz visits once a week: elegant, gentle, interested in her. Lev, a patient in the courtyard, says things about his illness that don't add up.
+
+Characters:
+- Dr. Lorenz (Kaname): long black coat, gloves he never removes, a signet ring from "the Order" funding the asylum. Calm, terrifying when polite.
+- Miriam (Yuki): the player. Deaconess uniform, kind, curious, secretly sketches.
+- Lev (Zero): pale, bandaged hands, sits in the courtyard, knows something.
+
+The twist (final: option C, mixed): the leprosy is real, but the patients' blood keeps Lorenz young; he's been the visiting doctor since 1887. He truly cares for Miriam and truly harvests the others. Both are true at once.
+
+Branching: the music box in his room is the anchor object (plays a lullaby; after the truth is found, it plays it slightly wrong). One real decision point at night: follow the bell, investigate the cellar, or go back to bed. The truth lives in the cistern: a patient register where "discharged" names appear again in a second column, in the doctor's handwriting, decades apart.
+
+Endings:
+- Ending 1 (no truth): courtyard center, Lorenz kisses and holds Miriam. Last panel: over his shoulder, the cellar door slightly open.
+- Ending 2 (truth found, confront): same courtyard, same pose, same camera angle, and he takes Lev's heart (or Miriam's, if she shielded Lev). Mirrors Ending 1.
+- Ending 3 (truth found, run): Miriam and Lev escape over the orchard wall at dawn. The house keeps its secret.
+
+Visuals: photos in grayscale + screentone dots as manga backgrounds, clean lineart characters on top. The courtyard photo is the recurring stage frame, reused at the same angle in Endings 1 and 2. Corridor photo = the unease frame. Vampire Knight flavor: tall vertical panels, white nurse vs black doctor.

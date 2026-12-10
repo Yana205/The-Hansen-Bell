@@ -1,0 +1,20 @@
+PART 3 - SCENE FLOW
+
+Settings: Gate, Courtyard, Corridor, Doctor's room + the Cistern (one secret room, entered once).
+
+Scenes:
+1. Gate (intro): Miriam arrives. 1900, walls, isolation. No choices.
+2. Courtyard, morning: meets Lev. Small choice: sketch him / ask about his bandages.
+3. Corridor, rounds: she hears the music box through the doctor's door. Choice: stop to listen / keep walking.
+4. Doctor's room: Lorenz. Charming, polite, wrong. The music box plays the lullaby.
+5. Courtyard, dusk: Lev warns her: "don't follow the bell." Choice: press him / let it go.
+6. Corridor, night: the bell rings. THE choice: follow the bell / cellar door / back to bed (locks Ending 1).
+7. Cistern (only if she investigates): the patient register, the truth.
+8. Courtyard, center: the finale: Ending 1, 2 or 3.
+
+Dialog chapters:
+- Ch 1 "Rounds": scenes 1-3. Meet everyone, the routine, Lev's first hints.
+- Ch 2 "The Visit": scenes 4-5. The doctor's day, the music box, Lev's warning.
+- Ch 3 "The Bell": scenes 6-8. The night, the choice, the truth, the ending.
+
+The whole game: 3 chapters, one decision point, one secret room, three endings.

@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "title": "The Hansen Bell",
+    "version": 1,
+    "startScene": "s1_gate",
+    "aspect": "2/3",
+    "defaultFont": "body",
+    "textSpeed": 28
+  },
+  "fonts": {
+    "body": { "family": "'Cormorant Garamond', Georgia, serif", "url": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" },
+    "title": { "family": "'IM Fell English SC', Georgia, serif", "url": "https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&display=swap" },
+    "hand": { "family": "'Homemade Apple', cursive", "url": "https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap" }
+  },
+  "styles": {
+    "narration": { "font": "body", "size": 22, "color": "#e9e2d0", "box": "dark", "italic": true },
+    "dialog": { "font": "body", "size": 24, "color": "#f4efe3", "box": "bubble" },
+    "thought": { "font": "body", "size": 22, "color": "#cfd8e3", "box": "none", "italic": true },
+    "register": { "font": "hand", "size": 20, "color": "#2a2218", "box": "paper" },
+    "chapter": { "font": "title", "size": 44, "color": "#f1e6c8", "box": "none", "align": "center" }
+  },
+  "audio": {
+    "lullaby": { "url": "", "loop": true, "volume": 0.6, "note": "music-box lullaby, clean" },
+    "lullaby_warped": { "url": "", "loop": true, "volume": 0.6, "warp": true, "note": "same lullaby, played wrong (or leave url empty: the engine warps 'lullaby' live)" },
+    "night_ambience": { "url": "", "loop": true, "volume": 0.35 },
+    "bell": { "url": "", "loop": false, "volume": 1 }
+  },
+  "characters": {
+    "miriam": { "name": "Miriam", "color": "#f4efe3", "sprites": { "neutral": "" } },
+    "lorenz": { "name": "Dr. Lorenz", "color": "#d9b878", "sprites": { "neutral": "" } },
+    "lev": { "name": "Lev", "color": "#9fc3d6", "sprites": { "neutral": "" } }
+  },
+  "settings": {
+    "gate": { "name": "Gate", "bg": "assets/bg/gate.svg", "tint": "amber" },
+    "courtyard": { "name": "Courtyard", "bg": "assets/bg/courtyard.svg", "tint": "amber" },
+    "courtyard_dusk": { "name": "Courtyard (dusk)", "bg": "assets/bg/courtyard_dusk.svg", "tint": "none" },
+    "corridor": { "name": "Corridor", "bg": "assets/bg/corridor.svg", "tint": "amber" },
+    "doctor_room": { "name": "Doctor's room", "bg": "assets/bg/doctor_room.svg", "tint": "amber" },
+    "cistern": { "name": "Cistern", "bg": "assets/bg/cistern.svg", "tint": "blue" },
+    "orchard_dawn": { "name": "Orchard wall (dawn)", "bg": "assets/bg/orchard_dawn.svg", "tint": "none" }
+  },
+  "flags": {
+    "listened_music_box": false,
+    "pressed_lev": false,
+    "truth_found": false,
+    "shielded_lev": false,
+    "went_to_bed": false
+  },
+  "chapters": [
+    { "id": "ch1", "title": "Chapter 1 · Rounds", "scenes": ["s1_gate", "s2_courtyard", "s3_corridor"] },
+    { "id": "ch2", "title": "Chapter 2 · The Visit", "scenes": ["s4_doctor", "s5_courtyard_dusk"] },
+    { "id": "ch3", "title": "Chapter 3 · The Bell", "scenes": ["s6_corridor_night", "s7_cistern", "s8_finale"] }
+  ],
+  "scenes": {
+    "s1_gate": {
+      "title": "Gate",
+      "setting": "gate",
+      "note": "Intro. Miriam arrives. 1900, walls, isolation. No choices.",
+      "music": { "track": "night_ambience", "fade": 2 },
+      "panels": [
+        { "id": "s1p1", "layout": "full", "anim": { "in": "fade", "duration": 1.6 }, "lines": [{ "style": "chapter", "text": "Chapter 1 · Rounds" }] },
+        { "id": "s1p2", "layout": "tall", "anim": { "in": "slide-down", "duration": 1.2 }, "lines": [{ "style": "narration", "text": "[Jerusalem, 1900. Write the arrival here.]" }] }
+      ],
+      "next": "s2_courtyard"
+    },
+    "s2_courtyard": {
+      "title": "Courtyard — meeting Lev",
+      "setting": "courtyard",
+      "note": "Meets Lev. Small choice: sketch him / ask about his bandages.",
+      "music": { "track": "night_ambience" },
+      "panels": [
+        { "id": "s2p1", "layout": "full", "sprites": [{ "char": "lev", "pose": "neutral", "pos": "right" }], "lines": [{ "speaker": "lev", "text": "[Lev's first line]" }] },
+        { "id": "s2p2", "layout": "full", "lines": [{ "style": "thought", "text": "[Miriam's thought]" }],
+          "choices": [
+            { "label": "Sketch him", "set": {}, "goto": "s2p3_sketch" },
+            { "label": "Ask about his bandages", "set": {}, "goto": "s2p3_bandages" }
+          ] },
+        { "id": "s2p3_sketch", "layout": "tall", "lines": [{ "style": "narration", "text": "[Sketch branch]" }], "goto": "@next" },
+        { "id": "s2p3_bandages", "layout": "tall", "lines": [{ "speaker": "lev", "text": "[Bandages branch]" }], "goto": "@next" }
+      ],
+      "next": "s3_corridor"
+    },
+    "s3_corridor": {
+      "title": "Corridor — rounds",
+      "setting": "corridor",
+      "note": "Hears the music box through the doctor's door. Choice: stop to listen / keep walking.",
+      "music": { "track": "lullaby", "volume": 0.25 },
+      "panels": [
+        { "id": "s3p1", "layout": "tall", "lines": [{ "style": "narration", "text": "[A music box, behind the doctor's door.]" }],
+          "choices": [
+            { "label": "Stop to listen", "set": { "listened_music_box": true } },
+            { "label": "Keep walking", "set": {} }
+          ] }
+      ],
+      "next": "s4_doctor"
+    },
+    "s4_doctor": {
+      "title": "Doctor's room",
+      "setting": "doctor_room",
+      "note": "Lorenz. Charming, polite, wrong. The music box plays its lullaby.",
+      "music": { "track": "lullaby", "fade": 2 },
+      "panels": [
+        { "id": "s4p0", "layout": "full", "lines": [{ "style": "chapter", "text": "Chapter 2 · The Visit" }] },
+        { "id": "s4p1", "layout": "full", "sprites": [{ "char": "lorenz", "pose": "neutral", "pos": "center" }], "lines": [{ "speaker": "lorenz", "text": "[Lorenz greets her]" }] },
+        { "id": "s4p2", "layout": "full", "if": { "listened_music_box": true }, "lines": [{ "speaker": "lorenz", "text": "[You were listening at my door, weren't you?]" }] }
+      ],
+      "next": "s5_courtyard_dusk"
+    },
+    "s5_courtyard_dusk": {
+      "title": "Courtyard — dusk",
+      "setting": "courtyard_dusk",
+      "note": "Lev warns her: 'don't follow the bell.' Choice: press him / let it go.",
+      "music": { "track": null, "fade": 3 },
+      "panels": [
+        { "id": "s5p1", "layout": "full", "sprites": [{ "char": "lev", "pose": "neutral", "pos": "left" }], "lines": [{ "speaker": "lev", "text": "Don't follow the bell." }],
+          "choices": [
+            { "label": "Press him", "set": { "pressed_lev": true }, "goto": "s5p2" },
+            { "label": "Let it go", "set": {} }
+          ] },
+        { "id": "s5p2", "layout": "full", "lines": [{ "speaker": "lev", "text": "[What he says when pressed]" }] }
+      ],
+      "next": "s6_corridor_night"
+    },
+    "s6_corridor_night": {
+      "title": "Corridor — night, the bell",
+      "setting": "corridor",
+      "note": "THE decision point. Bell = single deep strike, then silence.",
+      "music": { "track": null, "fade": 0.5 },
+      "panels": [
+        { "id": "s6p0", "layout": "full", "lines": [{ "style": "chapter", "text": "Chapter 3 · The Bell" }] },
+        { "id": "s6p1", "layout": "wide", "sfx": "bell", "anim": { "in": "shake", "duration": 0.8 }, "filter": { "tint": "blue" }, "lines": [{ "style": "narration", "text": "[The bell.]" }],
+          "choices": [
+            { "label": "Follow the bell", "goto": "scene:s8_finale" },
+            { "label": "Go to the cellar door", "goto": "scene:s7_cistern" },
+            { "label": "Go back to bed", "set": { "went_to_bed": true }, "goto": "scene:s8_finale" }
+          ] }
+      ]
+    },
+    "s7_cistern": {
+      "title": "Cistern — the register",
+      "setting": "cistern",
+      "note": "Only if she investigates. Cold blue light. Entering sets truth_found.",
+      "onEnter": { "set": { "truth_found": true } },
+      "music": { "track": "lullaby_warped", "fade": 2 },
+      "panels": [
+        { "id": "s7p1", "layout": "tall", "filter": { "tint": "blue" }, "lines": [{ "style": "register", "text": "[Register entry: name · discharged 1889 · ... 1897]" }] }
+      ],
+      "next": "s8_finale"
+    },
+    "s8_finale": {
+      "title": "Courtyard — center (finale)",
+      "setting": "courtyard",
+      "note": "Ending select. Endings 1 & 2 use the same camera angle.",
+      "music": { "track": "lullaby", "fade": 2 },
+      "panels": [
+        { "id": "s8_branch", "branch": [
+            { "if": { "truth_found": false }, "goto": "e1_p1" }
+          ], "goto": "s8_choice" },
+        { "id": "s8_choice", "layout": "full", "sprites": [{ "char": "lorenz", "pose": "neutral", "pos": "center" }], "lines": [{ "speaker": "lorenz", "text": "[Lorenz is waiting in the courtyard.]" }],
+          "choices": [
+            { "label": "Confront him", "goto": "e2_p1" },
+            { "label": "Confront him — stand in front of Lev", "set": { "shielded_lev": true }, "goto": "e2_p1" },
+            { "label": "Run with Lev", "goto": "scene:e3_dawn" }
+          ] },
+        { "id": "e1_p1", "layout": "full", "image": "", "lines": [{ "style": "narration", "text": "[Ending 1 — the embrace]" }] },
+        { "id": "e1_p2", "layout": "tall", "image": "", "lines": [{ "style": "narration", "text": "[Over his shoulder: the cellar door, slightly open.]" }], "goto": "end:ending1" },
+        { "id": "e2_p1", "layout": "full", "image": "", "music": { "track": "lullaby_warped" }, "lines": [{ "style": "narration", "text": "[Ending 2 — same pose, same angle, twisted]" }] },
+        { "id": "e2_p2_lev", "if": { "shielded_lev": false }, "layout": "tall", "image": "", "lines": [{ "style": "narration", "text": "[He takes Lev's heart.]" }], "goto": "end:ending2" },
+        { "id": "e2_p2_miriam", "if": { "shielded_lev": true }, "layout": "tall", "image": "assets/panels/Dr-lorenz-rips-miriam-heart-lastpanel.jpeg", "lines": [{ "style": "narration", "text": "[He takes Miriam's heart.]" }], "goto": "end:ending2" }
+      ]
+    },
+    "e3_dawn": {
+      "title": "Ending 3 — the orchard wall",
+      "setting": "orchard_dawn",
+      "note": "The only daylight scene.",
+      "music": { "track": null, "fade": 3 },
+      "panels": [
+        { "id": "e3p1", "layout": "full", "anim": { "in": "fade", "duration": 3 }, "sprites": [{ "char": "miriam", "pos": "left" }, { "char": "lev", "pos": "right" }], "lines": [{ "style": "narration", "text": "[Over the orchard wall, at dawn.]" }], "goto": "end:ending3" }
+      ]
+    }
+  },
+  "endings": {
+    "ending1": { "title": "Ending 1 · The Embrace" },
+    "ending2": { "title": "Ending 2 · The Heart" },
+    "ending3": { "title": "Ending 3 · Dawn" }
+  }
+}
