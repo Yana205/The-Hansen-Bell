@@ -180,7 +180,11 @@
           "y": 53,
           "r": 17
         }
-      ]
+      ],
+      "camera": {
+        "move": "tilt-up",
+        "dur": 50
+      }
     },
     "corridor_amber": {
       "name": "Corridor (warm)",
@@ -193,12 +197,20 @@
         "h": 55,
         "count": 16,
         "dir": "down"
+      },
+      "camera": {
+        "move": "push",
+        "dur": 40
       }
     },
     "corridor_blue": {
       "name": "Corridor (night)",
       "bg": "assets/bg-corridor-blue.jpg",
-      "ambient": "cold-flicker"
+      "ambient": "cold-flicker",
+      "camera": {
+        "move": "push",
+        "dur": 26
+      }
     },
     "courtyard_amber": {
       "name": "Courtyard (night, warm)",
@@ -210,6 +222,10 @@
         "height": 38.7,
         "drift": 4,
         "speed": 60
+      },
+      "camera": {
+        "move": "pan-left",
+        "dur": 60
       }
     },
     "courtyard_blue": {
@@ -221,12 +237,20 @@
         "height": 38.5,
         "drift": 4,
         "speed": 60
+      },
+      "camera": {
+        "move": "pan-left",
+        "dur": 60
       }
     },
     "courtyard_dawn": {
       "name": "Courtyard (dawn)",
       "bg": "assets/bg-courtyard-dawn.jpg",
-      "ambient": "dawn-rise"
+      "ambient": "dawn-rise",
+      "camera": {
+        "move": "tilt-up",
+        "dur": 60
+      }
     },
     "ward": {
       "name": "The ward",
@@ -234,6 +258,10 @@
       "chandelier": {
         "src": "assets/bg-ward-amber-chandelier.png",
         "origin": "65.2% 0%"
+      },
+      "camera": {
+        "move": "drift",
+        "dur": 45
       }
     },
     "cistern": {
@@ -245,6 +273,10 @@
         "y": 74,
         "every": 8,
         "sfx": "drip"
+      },
+      "camera": {
+        "move": "pan-right",
+        "dur": 50
       }
     }
   },
@@ -536,10 +568,36 @@
           "if": {
             "heardMusic": true
           },
+          "cg": "assets/cg-music-box-closed.jpg",
           "lines": [
             {
               "speaker": "lorenz",
               "text": "You heard my music box. A gift, a long time ago. Longer than you would think.",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s4p3b_open",
+          "if": {
+            "heardMusic": true
+          },
+          "cg": "assets/cg-music-box.jpg",
+          "xfade": 1.6,
+          "music": {
+            "track": "musicbox",
+            "fade": 2
+          },
+          "fx": {
+            "type": "push",
+            "scale": 1.03,
+            "duration": 8
+          },
+          "lines": [
+            {
+              "speaker": "lorenz",
+              "text": "Listen.",
+              "heavy": true,
               "draft": true
             }
           ]
@@ -615,6 +673,10 @@
       "title": "Courtyard (late)",
       "setting": "courtyard_amber",
       "next": "s6_bell",
+      "music": {
+        "track": null,
+        "fade": 3
+      },
       "note": "THE PALETTE SWAP: background and Lev swap warm to dark together, 800 ms.",
       "panels": [
         {
@@ -889,7 +951,19 @@
         },
         {
           "id": "x1p2_box",
+          "cg": "assets/cg-music-box-closed.jpg",
+          "lines": [
+            {
+              "style": "narration",
+              "text": "A music box on the ledge, under glass. Someone winds it every night.",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "x1p3_open",
           "cg": "assets/cg-music-box.jpg",
+          "xfade": 1.6,
           "set": {
             "truth": true
           },
@@ -897,10 +971,15 @@
             "track": "musicbox",
             "fade": 2
           },
+          "fx": {
+            "type": "push",
+            "scale": 1.03,
+            "duration": 8
+          },
           "lines": [
             {
               "style": "narration",
-              "text": "A music box, open on the ledge. Inside the lid, a list of names. Every patient. Every year.",
+              "text": "The lid lifts. Inside it, a list of names. Every patient. Every year.",
               "heavy": true,
               "draft": true
             },

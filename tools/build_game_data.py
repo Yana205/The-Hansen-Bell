@@ -108,7 +108,11 @@ G['scenes'] = {
                     {'id': 's4p1', 'lines': [N('DRAFT: The ward. Two beds, both made, both empty.')]},
                     {'id': 's4p2', 'lines': [L('lorenz', 'DRAFT: Sister Miriam. I hoped the Order would send someone like you.', pose='standing', enter='right'),
                                              L('lorenz', 'DRAFT: Our patients are discharged when they are well. Their names are in the records, if you are curious.')]},
-                    {'id': 's4p3_music', 'if': {'heardMusic': True}, 'lines': [L('lorenz', 'DRAFT: You heard my music box. A gift, a long time ago. Longer than you would think.')]},
+                    {'id': 's4p3_music', 'if': {'heardMusic': True}, 'cg': A + 'cg-music-box-closed.jpg',
+                     'lines': [L('lorenz', 'DRAFT: You heard my music box. A gift, a long time ago. Longer than you would think.')]},
+                    {'id': 's4p3b_open', 'if': {'heardMusic': True}, 'cg': A + 'cg-music-box.jpg', 'xfade': 1.6,
+                     'music': {'track': 'musicbox', 'fade': 2}, 'fx': {'type': 'push', 'scale': 1.03, 'duration': 8},
+                     'lines': [L('lorenz', 'DRAFT: Listen.', **H)]},
                     {'id': 's4p4_rattled', 'cg': A + 'cg-lorenz-rattled.jpg', 'fit': 'contain', 'cut': True,
                      'lines': [L('lorenz', 'DRAFT: Forgive me. You resemble someone I knew.', **H)]},
                     {'id': 's4p5_desk', 'cut': True,
@@ -118,7 +122,7 @@ G['scenes'] = {
                      'lines': [_d({'style': 'register', 'text': 'DRAFT: Discharged, 1889: E. Haddad. Discharged, 1891: R. Nassar. Discharged, 1893: L. Adler.'}),
                                N("DRAFT: Beside each name, in the doctor's hand, a second date. Haddad, 1899. Nassar, 1899. Adler: tonight.", **H),
                                T('DRAFT: Discharged. They never left.', **H)]}]},
-    's5_courtyard_late': {'title': 'Courtyard (late)', 'setting': 'courtyard_amber', 'next': 's6_bell',
+    's5_courtyard_late': {'title': 'Courtyard (late)', 'setting': 'courtyard_amber', 'next': 's6_bell', 'music': {'track': None, 'fade': 3},
                           'note': 'THE PALETTE SWAP: background and Lev swap warm to dark together, 800 ms.',
                           'panels': [
                               {'id': 's5p1', 'lines': [N('DRAFT: Late. The lamps go out one by one.'), L('lev', 'DRAFT: You came back.')]},
@@ -156,8 +160,10 @@ G['scenes'] = {
                    'panels': [
                        {'id': 'x1p1', 'lines': [N('DRAFT: Under the stairs, a door that should be locked. Steps down, into the sound of water.'),
                                                 T('DRAFT: Something down here is keeping time.')]},
-                       {'id': 'x1p2_box', 'cg': A + 'cg-music-box.jpg', 'set': {'truth': True}, 'music': {'track': 'musicbox', 'fade': 2},
-                        'lines': [N('DRAFT: A music box, open on the ledge. Inside the lid, a list of names. Every patient. Every year.', **H),
+                       {'id': 'x1p2_box', 'cg': A + 'cg-music-box-closed.jpg', 'lines': [N('DRAFT: A music box on the ledge, under glass. Someone winds it every night.')]},
+                       {'id': 'x1p3_open', 'cg': A + 'cg-music-box.jpg', 'xfade': 1.6, 'set': {'truth': True}, 'music': {'track': 'musicbox', 'fade': 2},
+                        'fx': {'type': 'push', 'scale': 1.03, 'duration': 8},
+                        'lines': [N('DRAFT: The lid lifts. Inside it, a list of names. Every patient. Every year.', **H),
                                   T('DRAFT: Discharged. They never left.', **H)]}]},
     'x2_dawn': {'title': 'Secret: dawn', 'setting': 'courtyard_dawn', 'music': {'track': None, 'fade': 3},
                 'note': 'First warm light; brightness rises 10% slowly.',
@@ -172,6 +178,19 @@ G['scenes'] = {
 G['endings'] = {'ending1': {'title': 'ENDING I - THE EMBRACE'}, 'ending2': {'title': 'ENDING II - THE HARVEST'}, 'ending3': {'title': 'SECRET ENDING - DAWN'}}
 G['fonts']['menu'] = {'family': "'Cinzel', 'IM Fell English SC', Georgia, serif", 'url': 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap'}
 G['styles']['chapter'] = {'font': 'title', 'size': 40, 'color': '#f1e6c8', 'box': 'none', 'align': 'center'}
+
+# Movie camera per setting: slow, continuous across a scene's panels (CGs stay still).
+CAMERA = {
+    'facade': {'move': 'tilt-up', 'dur': 50},          # from the door up to the stars
+    'corridor_amber': {'move': 'push', 'dur': 40},     # walking the rounds
+    'corridor_blue': {'move': 'push', 'dur': 26},      # the same walk, faster, dread
+    'courtyard_amber': {'move': 'pan-left', 'dur': 60},
+    'courtyard_blue': {'move': 'pan-left', 'dur': 60}, # same move: the palette swap doesn't jump
+    'courtyard_dawn': {'move': 'tilt-up', 'dur': 60},  # toward the first light
+    'ward': {'move': 'drift', 'dur': 45},
+    'cistern': {'move': 'pan-right', 'dur': 50},
+}
+for k, cam in CAMERA.items(): G['settings'][k]['camera'] = cam
 
 json.dump(G, open(P, 'w'), indent=2, ensure_ascii=False); open(P, 'a').write('\n')
 print('scenes:', list(G['scenes']))

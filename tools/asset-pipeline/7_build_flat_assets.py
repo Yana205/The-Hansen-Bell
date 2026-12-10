@@ -74,6 +74,11 @@ jpg(page.crop((82, 1841, 824, 2496)), 'cg-ending2-herface.jpg')
 jpg(page.crop((874, 1841, 1580, 2496)), 'cg-ending2-hisface.jpg')
 jpg(portrait(Image.open(I + 'lev-sitting-hands.png').convert('RGB'), 560), 'cg-meet-lev.jpg')
 
+# Music box: the real art (closed + opened, same frame) when present; otherwise the drawn stand-in below
+if os.path.exists(I + 'opened-music-box.png'):
+    jpg(portrait(Image.open(I + 'opened-music-box.png').convert('RGB'), 495), 'cg-music-box.jpg', 90)
+    jpg(portrait(Image.open(I + 'closed music box.png').convert('RGB'), 495), 'cg-music-box-closed.jpg', 90)
+    raise SystemExit
 # STAND-IN: music box, ink + screentone + amber, drawn
 W, H = 1000, 1500
 im = Image.new('RGB', (W, H), (20, 14, 8)); d = ImageDraw.Draw(im)

@@ -194,3 +194,19 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 
 @keyframes menuDrift { from { transform: scale(1.02) } to { transform: scale(1.07) translate(-1%, 1%) } }
 @media (prefers-reduced-motion: reduce) { .menu-bg { animation: none; } }
+
+/* ---------- movie camera (per setting; runs on the scene clock) ---------- */
+.rig { position: absolute; inset: 0; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; animation-fill-mode: both; will-change: transform; }
+.move-push      { animation-name: camPush; }
+.move-pull      { animation-name: camPull; }
+.move-pan-left  { animation-name: camPanLeft; }
+.move-pan-right { animation-name: camPanRight; }
+.move-tilt-up   { animation-name: camTiltUp; }
+.move-drift     { animation-name: camDrift; }
+@keyframes camPush     { from { transform: scale(1.02) } to { transform: scale(1.09) } }
+@keyframes camPull     { from { transform: scale(1.09) } to { transform: scale(1.02) } }
+@keyframes camPanLeft  { from { transform: scale(1.08) translateX(2.5%) } to { transform: scale(1.08) translateX(-2.5%) } }
+@keyframes camPanRight { from { transform: scale(1.08) translateX(-2.5%) } to { transform: scale(1.08) translateX(2.5%) } }
+@keyframes camTiltUp   { from { transform: scale(1.09) translateY(-3%) } to { transform: scale(1.04) translateY(2%) } }
+@keyframes camDrift    { from { transform: scale(1.05) translate(1.5%, 1%) } to { transform: scale(1.08) translate(-1.5%, -1%) } }
+@media (prefers-reduced-motion: reduce) { .rig { animation: none !important; } }

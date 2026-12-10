@@ -17,6 +17,7 @@ let S = null;               // state { scene, panel, line, flags }
 let typing = null;          // active typewriter
 let busy = false;           // waiting on choices / scene hold
 let holdUntil = 0;          // heavy lines block advancing until this time
+let sceneStart = performance.now();   // camera moves run on the scene's clock, so they never reset between panels
 const timers = new Set();   // per-panel timers, cleared on every render
 
 // ---------------- helpers ----------------
@@ -57,7 +58,7 @@ function seenEndings() { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]
 function enterScene(id, panelRef = 0, { hold = true } = {}) {
   if (!G.scenes[id]) return showError(`Unknown scene "${id}"`);
   const go_ = () => {
-    S.scene = id; S.line = 0;
+    S.scene = id; S.line = 0; sceneStart = performance.now();
     const sc = scene();
     for (const [k, v] of Object.entries(sc.onEnter?.set || {})) S.flags[k] = v;
     playMusic(sc.music);
@@ -276,8 +277,15 @@ function render({ fromBlack = false } = {}) {
   const wrap = el('div', 'wrap');
   const frame = el('div', `frame ${cut ? 'in-none' : `in-${p.anim?.in || 'fade'}`}`);
   frame.style.setProperty('--dur', `${dur}s`);
-  const cam = el('div', 'cam'), plate = el('div', 'plate');
-  cam.append(plate); frame.append(cam); wrap.append(frame);
+  const cam = el('div', 'cam'), rig = el('div', 'rig'), plate = el('div', 'plate');
+  rig.append(plate); cam.append(rig); frame.append(cam); wrap.append(frame);
+  // movie camera: a slow move per setting (dolly / pan / tilt), continuous across the scene's panels. CGs stay still.
+  const camMove = !p.cg && !p.black && (p.camera ?? st.camera);
+  if (camMove) {
+    rig.classList.add(`move-${camMove.move}`);
+    rig.style.animationDuration = `${camMove.dur ?? 45}s`;
+    rig.style.animationDelay = `${-((performance.now() - sceneStart) / 1000).toFixed(2)}s`;
+  }
 
   if (p.black) {
     // hard cut to black / title card background
