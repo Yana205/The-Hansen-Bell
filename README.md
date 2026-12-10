@@ -6,9 +6,7 @@
 
 Jerusalem, 1900. One asylum, one night, three endings. A gothic visual novel set in Hansen House, the former leper asylum.
 
-Gothic visual novel. Static web game: no build step, runs on GitHub Pages / Vercel / any static host.
-
-Play: https://yanaifraimov.itch.io/hansen-bell
+Static web game: no build step, runs on GitHub Pages / Vercel / any static host.
 
 ```
 index.html            the game
