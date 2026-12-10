@@ -456,6 +456,11 @@ function snapshot() {
 }
 
 if (DEV) window.__audio = audio;
+if (DEV) window.__line = () => {   // who should be on screen for the current line (QA)
+  const p = panel(), l = p?.lines?.[S.line]; if (!l) return null;
+  const who = l.portrait ?? l.speaker ?? (!l.speaker && l.style === 'thought' ? G.meta.thoughtSpeaker : null);
+  return { who: G.characters?.[who]?.portrait ? who : null, cg: !!p.cg, burst: !!p.burst };
+};
 if (DEV) window.__hb = () => ({ scene: S?.scene, panel: panel()?.id, line: S?.line, expected: panel()?.lines?.[S?.line]?.text ?? null });
 
 function renderLine() {

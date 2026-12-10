@@ -5,3 +5,4 @@ node_modules/
 images/closeup-alsomt-kiss-*.jpg
 dist/
 _mobiletest.html
+_qa.js

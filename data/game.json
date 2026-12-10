@@ -95,6 +95,20 @@
       "warp": 0,
       "note": "the music box in the doctor's room (synth lullaby)"
     },
+    "maria": {
+      "url": "assets/music-maria-kurenai.m4a",
+      "loop": true,
+      "volume": 0.32,
+      "warp": 0,
+      "note": "Vampire Knight OST: Maria Kurenai's Theme (unease, night, cistern, after the rip)"
+    },
+    "still_doll": {
+      "url": "assets/music-still-doll.m4a",
+      "loop": true,
+      "volume": 0.45,
+      "warp": 0,
+      "note": "Vampire Knight OST: Still Doll (Ending I)"
+    },
     "bell": {
       "synth": "bell",
       "volume": 0.9
@@ -436,6 +450,11 @@
       "title": "Corridor",
       "setting": "corridor_amber",
       "next": "s3_courtyard",
+      "music": {
+        "track": "ost",
+        "fade": 2,
+        "volume": 0.36
+      },
       "note": "Lamp flicker + dust drifting down. CHOICE 1.",
       "panels": [
         {
@@ -500,6 +519,10 @@
         {
           "id": "s3p1_meet",
           "cg": "assets/cg-meet-lev.jpg",
+          "anim": {
+            "in": "blur",
+            "duration": 2.2
+          },
           "lines": [
             {
               "style": "narration",
@@ -616,10 +639,9 @@
         {
           "id": "s4p0_reading",
           "cg": "assets/cg-lorenz-reading.jpg",
-          "fx": {
-            "type": "push",
-            "scale": 1.05,
-            "duration": 18
+          "anim": {
+            "in": "door",
+            "duration": 2.4
           },
           "lines": [
             {
@@ -733,8 +755,9 @@
           "fit": "contain",
           "cut": true,
           "music": {
-            "track": null,
-            "fade": 1.2
+            "track": "maria",
+            "fade": 2.5,
+            "volume": 0.28
           },
           "lines": [
             {
@@ -817,15 +840,19 @@
       "setting": "courtyard_amber",
       "next": "s6_bell",
       "music": {
-        "track": null,
-        "fade": 3
+        "track": "maria",
+        "fade": 3,
+        "volume": 0.3
       },
       "note": "THE PALETTE SWAP: background and Lev swap warm to dark together, 800 ms.",
       "panels": [
         {
           "id": "s5p0_wall",
           "cg": "assets/cg-lev-wall.jpg",
-          "xfade": 1.4,
+          "anim": {
+            "in": "wipe-down",
+            "duration": 1.8
+          },
           "views": [
             {
               "view": {
@@ -896,11 +923,6 @@
           },
           "xfade": 0.8,
           "portraitFade": 0.8,
-          "music": {
-            "track": "ost",
-            "fade": 3,
-            "volume": 0.36
-          },
           "musicWarp": 1,
           "lines": [
             {
@@ -964,6 +986,10 @@
             "levTrust": true
           },
           "cg": "assets/cg-lev-moon.jpg",
+          "anim": {
+            "in": "dip",
+            "duration": 2
+          },
           "lines": [
             {
               "speaker": "lev",
@@ -984,14 +1010,17 @@
       "title": "The bell",
       "setting": "corridor_blue",
       "music": {
-        "track": null,
-        "fade": 2
+        "track": "maria",
+        "fade": 2,
+        "volume": 0.24
       },
       "note": "THE CHOICE is a place in the picture: the lit doorway at the end (toward the bell) or the cellar stairs on the left (down). Found by hovering; a soft shine every few seconds is the only clue.",
       "panels": [
         {
           "id": "s6p1",
           "sfx": "bell",
+          "silence": 3.5,
+          "musicWarp": 1,
           "lines": [
             {
               "style": "narration",
@@ -1122,13 +1151,43 @@
       "title": "Ending I - The Embrace",
       "note": "Records left closed; followed the bell. Dialog stops.",
       "music": {
-        "track": "ost",
-        "fade": 4,
-        "volume": 0.45
+        "track": "still_doll",
+        "fade": 3
       },
       "panels": [
         {
-          "id": "e1p1_almost",
+          "id": "e1p1_embrace",
+          "cg": "assets/cg-ending1-embrace.jpg",
+          "anim": {
+            "in": "wipe-up",
+            "duration": 2.4
+          },
+          "musicWarp": 0,
+          "views": [
+            {
+              "view": {
+                "x": 12,
+                "y": 48,
+                "w": 76,
+                "h": 52
+              },
+              "hold": 1.5
+            },
+            {
+              "view": {
+                "x": 22,
+                "y": 0,
+                "w": 66,
+                "h": 48
+              },
+              "dur": 9,
+              "hold": 1
+            }
+          ],
+          "auto": 11
+        },
+        {
+          "id": "e1p2_almost",
           "cg": "assets/cg-ending1-almost.jpg",
           "anim": {
             "in": "fade",
@@ -1141,19 +1200,23 @@
             "delay": 2,
             "ease": "linear"
           },
-          "auto": 8
+          "auto": 8,
+          "xfade": 2
         },
         {
-          "id": "e1p2_hold",
-          "cg": "assets/cg-ending2-page.jpg",
-          "view": {
-            "x": 0,
-            "y": 0,
-            "w": 100,
-            "h": 72
-          },
-          "xfade": 1.2,
-          "auto": 4.2,
+          "id": "e1p3_door",
+          "burst": "black",
+          "cut": true,
+          "silence": 8,
+          "lines": [
+            {
+              "style": "thought",
+              "text": "Over his shoulder, the cellar door stood open.",
+              "pause": 1.2,
+              "heavy": true,
+              "draft": true
+            }
+          ],
           "goto": "end:ending1"
         }
       ]
@@ -1302,28 +1365,24 @@
           "id": "e2p5_her",
           "cg": "assets/cg-ending2-herface.jpg",
           "cut": true,
-          "fx": {
-            "type": "push",
-            "scale": 1.04,
-            "duration": 10
-          },
+          "musicWarp": 0,
           "auto": 1.5
         },
         {
           "id": "e2p6_his",
           "cg": "assets/cg-ending2-hisface.jpg",
           "cut": true,
-          "fx": {
-            "type": "push",
-            "scale": 1.04,
-            "duration": 10
-          },
           "auto": 1.5
         },
         {
           "id": "e2p7_page",
           "cg": "assets/cg-ending2-page.jpg",
           "xfade": 2,
+          "music": {
+            "track": "maria",
+            "fade": 5,
+            "volume": 0.26
+          },
           "views": [
             {
               "view": {
@@ -1344,6 +1403,11 @@
       "title": "Secret: the cistern",
       "setting": "cistern",
       "next": "x2_dawn",
+      "music": {
+        "track": "maria",
+        "fade": 2,
+        "volume": 0.28
+      },
       "note": "Reached by going down instead of toward the bell (scene 6). The music box tells the truth.",
       "panels": [
         {
@@ -1364,6 +1428,10 @@
         {
           "id": "x1p2_box",
           "cg": "assets/cg-music-box-closed.jpg",
+          "anim": {
+            "in": "iris",
+            "duration": 2.2
+          },
           "lines": [
             {
               "style": "narration",
@@ -1410,9 +1478,11 @@
         {
           "id": "x1p4",
           "music": {
-            "track": null,
-            "fade": 3
+            "track": "maria",
+            "fade": 3,
+            "volume": 0.26
           },
+          "musicWarp": 0,
           "lines": [
             {
               "style": "narration",
@@ -1459,6 +1529,8 @@
         {
           "id": "x2p2_burst",
           "burst": "black",
+          "cut": true,
+          "silence": 7,
           "lines": [
             {
               "style": "thought",
@@ -1471,7 +1543,10 @@
         {
           "id": "x2p3_hands",
           "cg": "assets/cg-lev-hands.jpg",
-          "xfade": 1.2,
+          "anim": {
+            "in": "blur",
+            "duration": 1.8
+          },
           "lines": [
             {
               "style": "narration",
@@ -1488,6 +1563,8 @@
         {
           "id": "x2p4_burst",
           "burst": "black",
+          "cut": true,
+          "silence": 6,
           "lines": [
             {
               "style": "thought",
@@ -1502,11 +1579,9 @@
           "id": "x2p4b_tears",
           "cg": "assets/cg-miriam-tears-lev.jpg",
           "focus": "50% 12%",
-          "xfade": 1.4,
-          "fx": {
-            "type": "push",
-            "scale": 1.03,
-            "duration": 9
+          "anim": {
+            "in": "fade",
+            "duration": 2.6
           },
           "lines": [
             {

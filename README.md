@@ -24,7 +24,7 @@ supabase/schema.sql   optional live backend
 ```
 ./tools/build-itch.sh        # -> dist/the-hansen-bell-itch.zip
 ```
-**Music:** the background score is the original Hansen Bell OST (`assets/music-hansen-bell-ost.mp3`). The music box, bell, heartbeat and drip are synthesized in the browser (`engine/audio.js`).
+**Music:** the original Hansen Bell OST (`assets/music-hansen-bell-ost.mp3`), plus two Vampire Knight soundtrack pieces (`assets/music-maria-kurenai.m4a`, `assets/music-still-doll.m4a`). Those are licensed material: a public build distributes them, so only publish them if you hold the rights. The music box, bell, heartbeat and drip are synthesized in the browser.
 
 Upload as HTML, tick "This file will be played in the browser". Embed options: viewport 540 × 810, enable the fullscreen button, "Mobile friendly" on, orientation Portrait.
 

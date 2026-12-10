@@ -295,3 +295,23 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 @keyframes shadowDrift2 { from { transform: translateX(0) } to { transform: translateX(-80%) } }
 @keyframes shadowRise { from { transform: translateY(0) } to { transform: translateY(-55%) } }
 @media (prefers-reduced-motion: reduce) { .fx-shadows .blob { animation: shadowFade .1s forwards !important; } .hotspot.always { animation: none; } }
+
+/* ---------- image transitions (anim.in) ---------- */
+.in-blur { animation-name: blurIn; }
+.in-iris { animation-name: irisIn; }
+.in-door { animation-name: doorIn; }
+.in-wipe-down { animation-name: wipeDown; }
+.in-wipe-up { animation-name: wipeUp; }
+.in-wipe-right { animation-name: wipeRight; }
+.in-dip { animation: none; }                                   /* dip to black: the old picture goes at once, the new one rises from the dark */
+.in-dip .cam { animation: fade var(--dur, 1.6s) ease-in both; animation-delay: calc(var(--dur, 1.6s) * .35); }
+@keyframes blurIn { from { opacity: 0; filter: blur(16px) } to { opacity: 1; filter: none } }
+@keyframes irisIn { from { clip-path: circle(0% at 50% 50%) } to { clip-path: circle(80% at 50% 50%) } }
+@keyframes doorIn { from { clip-path: inset(0 50% 0 50%) } to { clip-path: inset(0 0 0 0) } }
+@keyframes wipeDown { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes wipeUp { from { clip-path: inset(100% 0 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes wipeRight { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+
+/* thought bursts: completely still; only the words type */
+.burst { animation: none !important; transform: none !important; }
+.text.burst-text { animation: none !important; }
