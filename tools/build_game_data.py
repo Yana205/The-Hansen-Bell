@@ -132,7 +132,7 @@ G['scenes'] = {
                     {'id': 's4p4_rattled', 'cg': A + 'cg-lorenz-rattled.jpg', 'fit': 'contain', 'cut': True, 'music': {'track': None, 'fade': 1.2},
                      'lines': [L('lorenz', 'DRAFT: Forgive me. You resemble someone I knew.', pause=1.6, **H)]},
                     {'id': 's4p5_desk', 'cut': True,
-                     'hotspots': [{'id': 'desk', 'type': 'examine', 'x': 43, 'y': 58, 'w': 14, 'h': 15, 'goto': 's4p6_records', 'set': {'truth': True}, 'hint': 3, 'every': 7, 'zoom': 1.7, 'label': 'Open his records'}],
+                     'hotspots': [{'id': 'desk', 'type': 'examine', 'x': 43, 'y': 58, 'w': 14, 'h': 15, 'goto': 's4p6_records', 'set': {'truth': True}, 'always': True, 'hint': 1, 'every': 6, 'zoom': 1.7, 'label': 'Open his records'}],
                      'lines': [N('DRAFT: He is called away. The records lie on the night table, exactly where he left them.'),
                                T('DRAFT: He told me not to open them. Why would a doctor hide who has gone home?', pose='looking')]},
                     {'id': 's4p6_records', 'if': {'truth': True},
@@ -184,24 +184,33 @@ G['scenes'] = {
                    'music': {'track': 'ost', 'fade': 4, 'volume': 0.45},
                    'panels': [dict(almost, id='e1p1_almost'),
                               {'id': 'e1p2_hold', 'cg': A + 'cg-ending2-page.jpg', 'view': hold_view, 'xfade': 1.2, 'auto': 4.2, 'goto': 'end:ending1'}]},
-    'e2_harvest': {'title': 'Ending II - The Harvest', 'note': 'Opened the records he forbade, then followed the bell.',
-                   'music': {'track': 'musicbox', 'fade': 3}, 'onEnter': {'set': {}},
-                   'panels': [dict(almost, id='e2p1_almost', musicWarp=0),
-                              # the hold: the lullaby bends over a heartbeat; his fingers tighten
-                              {'id': 'e2p2_hold', 'cg': A + 'cg-ending2-page.jpg', 'xfade': 1.4, 'fx': {'type': 'nudge', 'delay': 2.5},
-                               'views': [{'view': hold_view, 'hold': 2.5, 'warp': 1, 'layer': {'track': 'heartbeat', 'fade': 2, 'volume': 0.7}},
-                                         {'view': {'x': 8, 'y': 18, 'w': 70, 'h': 42}, 'dur': 6, 'warp': 3, 'layer': {'track': 'heartbeat', 'fade': 1.5, 'volume': 1}}],
-                               'auto': 8.5},
-                              # the rip: seen from afar, the camera creeps in slowly, the close-up slams, red at her chest,
-                              # the heartbeat stops mid-beat. Then it holds. No fade, no timer: the player decides when to look away.
-                              {'id': 'e2p3_rip', 'cg': A + 'cg-harvest-rip.jpg', 'xfade': 1.4, 'stopMusicAfter': 8.35,
-                               'fx': {'type': 'harvest', 'from': 0.6, 'approach': 8, 'close': 2.1, 'ms': 160, 'flash': 200, 'x': 32, 'y': 57, 'drain': 0},
-                               'auto': 9.5},
-                              # after: her fright, his face, then the whole page at once
-                              {'id': 'e2p4_her', 'cg': A + 'cg-ending2-herface.jpg', 'cut': True, 'fx': {'type': 'push', 'scale': 1.04, 'duration': 10}, 'auto': 1.5},
-                              {'id': 'e2p5_his', 'cg': A + 'cg-ending2-hisface.jpg', 'cut': True, 'fx': {'type': 'push', 'scale': 1.04, 'duration': 10}, 'auto': 1.5},
-                              {'id': 'e2p6_page', 'cg': A + 'cg-ending2-page.jpg', 'xfade': 2,
-                               'views': [{'view': {'x': 0, 'y': 0, 'w': 100, 'h': 100, 'fit': 'contain'}}], 'auto': 2.5, 'goto': 'end:ending2'}]},
+    'e2_harvest': {'title': 'Ending II - The Harvest', 'note': 'Opened the records he forbade, then followed the bell. Music box + heartbeat build from gentle to frantic; shadows creep in; everything cuts at the slam.',
+                   'music': {'track': 'musicbox', 'fade': 3, 'volume': 0.45},
+                   'panels': [
+                       # tenderness first: the same almost-kiss as Ending I, a gentle heartbeat under the lullaby
+                       dict(almost, id='e2p1_almost', musicWarp=0, layer={'track': 'heartbeat', 'fade': 3, 'volume': 0.25, 'bpm': 56}),
+                       # the turn: he seizes her wrist. The lullaby bends, the heartbeat quickens, shadows start to close in
+                       {'id': 'e2p2_grab', 'cg': A + 'cg-ending2-grab.jpg', 'cut': True, 'musicWarp': 1,
+                        'layer': {'track': 'heartbeat', 'fade': 1, 'volume': 0.5, 'bpm': 72},
+                        'fx': [{'type': 'punch', 'scale': 1.05, 'ms': 140, 'flash': 90}, {'type': 'shadows', 'strength': 0.6, 'duration': 6}],
+                        'auto': 3},
+                       # the hold: warped lullaby, a racing heart, darker
+                       {'id': 'e2p3_hold', 'cg': A + 'cg-ending2-page.jpg', 'xfade': 1.6, 'fx': [{'type': 'nudge', 'delay': 2.5}, {'type': 'shadows', 'strength': 0.78, 'duration': 7}],
+                        'views': [{'view': hold_view, 'hold': 2.5, 'warp': 2, 'layer': {'track': 'heartbeat', 'fade': 1.5, 'volume': 0.7, 'bpm': 84}},
+                                  {'view': {'x': 8, 'y': 18, 'w': 70, 'h': 42}, 'dur': 6, 'warp': 3, 'layer': {'track': 'heartbeat', 'fade': 1.5, 'volume': 0.9, 'bpm': 100}}],
+                        'auto': 8.5},
+                       # the rip: from afar, the camera creeps in (heart at its fastest), the close-up slams, red, and everything stops mid-beat.
+                       # Then it holds. No fade, no timer.
+                       {'id': 'e2p4_rip', 'cg': A + 'cg-harvest-rip.jpg', 'xfade': 1.4, 'stopMusicAfter': 8.35,
+                        'layer': {'track': 'heartbeat', 'fade': 1, 'volume': 1, 'bpm': 120},
+                        'fx': [{'type': 'harvest', 'from': 0.6, 'approach': 8, 'close': 2.1, 'ms': 160, 'flash': 200, 'x': 32, 'y': 57, 'drain': 0},
+                               {'type': 'shadows', 'strength': 0.7, 'duration': 8}],
+                        'auto': 9.5},
+                       # after: her fright, his face, then the whole page at once (silence)
+                       {'id': 'e2p5_her', 'cg': A + 'cg-ending2-herface.jpg', 'cut': True, 'fx': {'type': 'push', 'scale': 1.04, 'duration': 10}, 'auto': 1.5},
+                       {'id': 'e2p6_his', 'cg': A + 'cg-ending2-hisface.jpg', 'cut': True, 'fx': {'type': 'push', 'scale': 1.04, 'duration': 10}, 'auto': 1.5},
+                       {'id': 'e2p7_page', 'cg': A + 'cg-ending2-page.jpg', 'xfade': 2,
+                        'views': [{'view': {'x': 0, 'y': 0, 'w': 100, 'h': 100, 'fit': 'contain'}}], 'auto': 2.5, 'goto': 'end:ending2'}]},
     'x1_cistern': {'title': 'Secret: the cistern', 'setting': 'cistern', 'next': 'x2_dawn',
                    'note': 'Reached by going down instead of toward the bell (scene 6). The music box tells the truth.',
                    'panels': [

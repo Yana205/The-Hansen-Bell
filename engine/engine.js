@@ -305,6 +305,12 @@ function applyFx(frame, cam, fx) {
       }));
       later(slam, approach * 1000);
     } else slam();
+  } else if (f.type === 'shadows') {               // darkness creeping in from the edges, shapes drifting across
+    const sh = el('div', 'fx-shadows');
+    sh.style.setProperty('--shadow-max', f.strength ?? 0.75);
+    sh.style.setProperty('--shadow-in', `${f.duration ?? 8}s`);
+    sh.innerHTML = '<i class="vig"></i><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>';
+    frame.append(sh);
   } else if (f.type === 'strands') {
     const s = el('div', 'fx-strands');
     s.innerHTML = [0, 1, 2, 3].map((i) => `<svg viewBox="0 0 40 200" style="left:${18 + i * 19}%;animation-delay:${-i * 2.3}s"><path d="M20 0 C 5 50, 35 100, 18 200" /></svg>`).join('');
@@ -328,7 +334,7 @@ function addHotspots(plate, p) {
   for (const h of p.hotspots || []) {
     if (!test(h.if)) continue;
     const type = h.type || 'examine';
-    const z = el('button', `hotspot type-${type}${h.secret && secretRevealed() ? ' revealed' : ''}`);
+    const z = el('button', `hotspot type-${type}${h.always ? ' always' : ''}${h.secret && secretRevealed() ? ' revealed' : ''}`);
     const label = h.label || (type === 'examine' ? 'Look closer' : 'Go');
     z.setAttribute('aria-label', label);
     Object.assign(z.style, { left: `${h.x}%`, top: `${h.y}%`, width: `${h.w}%`, height: `${h.h}%` });

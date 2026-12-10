@@ -761,8 +761,9 @@
               "set": {
                 "truth": true
               },
-              "hint": 3,
-              "every": 7,
+              "always": true,
+              "hint": 1,
+              "every": 6,
               "zoom": 1.7,
               "label": "Open his records"
             }
@@ -1159,13 +1160,11 @@
     },
     "e2_harvest": {
       "title": "Ending II - The Harvest",
-      "note": "Opened the records he forbade, then followed the bell.",
+      "note": "Opened the records he forbade, then followed the bell. Music box + heartbeat build from gentle to frantic; shadows creep in; everything cuts at the slam.",
       "music": {
         "track": "musicbox",
-        "fade": 3
-      },
-      "onEnter": {
-        "set": {}
+        "fade": 3,
+        "volume": 0.45
       },
       "panels": [
         {
@@ -1183,16 +1182,55 @@
             "ease": "linear"
           },
           "auto": 8,
-          "musicWarp": 0
+          "musicWarp": 0,
+          "layer": {
+            "track": "heartbeat",
+            "fade": 3,
+            "volume": 0.25,
+            "bpm": 56
+          }
         },
         {
-          "id": "e2p2_hold",
-          "cg": "assets/cg-ending2-page.jpg",
-          "xfade": 1.4,
-          "fx": {
-            "type": "nudge",
-            "delay": 2.5
+          "id": "e2p2_grab",
+          "cg": "assets/cg-ending2-grab.jpg",
+          "cut": true,
+          "musicWarp": 1,
+          "layer": {
+            "track": "heartbeat",
+            "fade": 1,
+            "volume": 0.5,
+            "bpm": 72
           },
+          "fx": [
+            {
+              "type": "punch",
+              "scale": 1.05,
+              "ms": 140,
+              "flash": 90
+            },
+            {
+              "type": "shadows",
+              "strength": 0.6,
+              "duration": 6
+            }
+          ],
+          "auto": 3
+        },
+        {
+          "id": "e2p3_hold",
+          "cg": "assets/cg-ending2-page.jpg",
+          "xfade": 1.6,
+          "fx": [
+            {
+              "type": "nudge",
+              "delay": 2.5
+            },
+            {
+              "type": "shadows",
+              "strength": 0.78,
+              "duration": 7
+            }
+          ],
           "views": [
             {
               "view": {
@@ -1202,11 +1240,12 @@
                 "h": 72
               },
               "hold": 2.5,
-              "warp": 1,
+              "warp": 2,
               "layer": {
                 "track": "heartbeat",
-                "fade": 2,
-                "volume": 0.7
+                "fade": 1.5,
+                "volume": 0.7,
+                "bpm": 84
               }
             },
             {
@@ -1221,32 +1260,46 @@
               "layer": {
                 "track": "heartbeat",
                 "fade": 1.5,
-                "volume": 1
+                "volume": 0.9,
+                "bpm": 100
               }
             }
           ],
           "auto": 8.5
         },
         {
-          "id": "e2p3_rip",
+          "id": "e2p4_rip",
           "cg": "assets/cg-harvest-rip.jpg",
           "xfade": 1.4,
           "stopMusicAfter": 8.35,
-          "fx": {
-            "type": "harvest",
-            "from": 0.6,
-            "approach": 8,
-            "close": 2.1,
-            "ms": 160,
-            "flash": 200,
-            "x": 32,
-            "y": 57,
-            "drain": 0
+          "layer": {
+            "track": "heartbeat",
+            "fade": 1,
+            "volume": 1,
+            "bpm": 120
           },
+          "fx": [
+            {
+              "type": "harvest",
+              "from": 0.6,
+              "approach": 8,
+              "close": 2.1,
+              "ms": 160,
+              "flash": 200,
+              "x": 32,
+              "y": 57,
+              "drain": 0
+            },
+            {
+              "type": "shadows",
+              "strength": 0.7,
+              "duration": 8
+            }
+          ],
           "auto": 9.5
         },
         {
-          "id": "e2p4_her",
+          "id": "e2p5_her",
           "cg": "assets/cg-ending2-herface.jpg",
           "cut": true,
           "fx": {
@@ -1257,7 +1310,7 @@
           "auto": 1.5
         },
         {
-          "id": "e2p5_his",
+          "id": "e2p6_his",
           "cg": "assets/cg-ending2-hisface.jpg",
           "cut": true,
           "fx": {
@@ -1268,7 +1321,7 @@
           "auto": 1.5
         },
         {
-          "id": "e2p6_page",
+          "id": "e2p7_page",
           "cg": "assets/cg-ending2-page.jpg",
           "xfade": 2,
           "views": [

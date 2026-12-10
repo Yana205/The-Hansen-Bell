@@ -41,8 +41,9 @@ export class Audio {
   }
 
   // ---------- channels ----------
-  play(key, { fade = 1.5, volume } = {}, channel = 'music') {
+  play(key, { fade = 1.5, volume, bpm } = {}, channel = 'music') {
     const ch = this.ch[channel];
+    if (bpm) this.hbBpm = bpm;   // the heartbeat quickens without restarting
     if (!this.ctx) { (this.pending ||= []).push([channel, key, { fade, volume }]); ch.key = key; return; }
     if (key === ch.key && ch.cur) { if (volume != null) ch.cur.setVolume(volume, fade); return; }
     ch.cur?.stop(fade);
@@ -108,7 +109,7 @@ export class Audio {
           next += len * spb; beat += len; i++;
         } else if (t.synth === 'heartbeat') {
           thump(ctx, out, next, 1); thump(ctx, out, next + 0.28, 0.7);
-          next += 60 / (t.bpm ?? 62);
+          next += 60 / (this.hbBpm || t.bpm || 62);
           if (!loop) { alive = false; return; }
         } else { alive = false; return; }
       }

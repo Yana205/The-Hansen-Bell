@@ -275,3 +275,23 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 .back-btn { right: auto; left: max(12px, env(safe-area-inset-left)); transition: opacity .3s, filter .2s; }
 .back-btn .notes g { fill: var(--note); }
 .back-btn.off { opacity: 0 !important; pointer-events: none; }
+
+/* hotspot that should be found: marker + label always shown, glow breathing */
+.hotspot.always .hs-mark { opacity: 1; scale: 1; animation: hsPulse 2.2s ease-out infinite; }
+.hotspot.always .hs-label { opacity: 1; }
+.hotspot.always { animation: alwaysGlow 2.8s ease-in-out infinite; }
+@keyframes alwaysGlow { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(241,205,133,.35), 0 0 16px rgba(241,205,133,.18) } 50% { box-shadow: inset 0 0 0 1.5px rgba(241,205,133,.8), 0 0 34px rgba(241,205,133,.45) } }
+
+/* shadows creeping in */
+.fx-shadows { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.fx-shadows .vig { position: absolute; inset: -6%; background: radial-gradient(ellipse 62% 58% at 50% 45%, transparent 22%, rgba(0,0,0,.55) 48%, rgba(0,0,0,.97) 80%); opacity: 0; animation: shadowIn var(--shadow-in, 8s) ease-in forwards; }
+.fx-shadows .blob { position: absolute; width: 80%; height: 95%; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.95), rgba(0,0,0,.6) 40%, transparent 72%); filter: blur(22px); opacity: 0; mix-blend-mode: multiply; }
+.fx-shadows .b1 { left: -60%; top: 5%; animation: shadowDrift 9s ease-in-out .5s infinite alternate, shadowFade var(--shadow-in, 8s) ease-in forwards; }
+.fx-shadows .b2 { right: -60%; top: 25%; animation: shadowDrift2 11s ease-in-out 1.5s infinite alternate, shadowFade var(--shadow-in, 8s) ease-in forwards; }
+.fx-shadows .b3 { left: 10%; bottom: -70%; animation: shadowRise 13s ease-in-out 2s infinite alternate, shadowFade var(--shadow-in, 8s) ease-in forwards; }
+@keyframes shadowIn { from { opacity: 0 } to { opacity: var(--shadow-max, .75) } }
+@keyframes shadowFade { from { opacity: 0 } to { opacity: calc(var(--shadow-max, .75) * .8) } }
+@keyframes shadowDrift { from { transform: translateX(0) } to { transform: translateX(85%) } }
+@keyframes shadowDrift2 { from { transform: translateX(0) } to { transform: translateX(-80%) } }
+@keyframes shadowRise { from { transform: translateY(0) } to { transform: translateY(-55%) } }
+@media (prefers-reduced-motion: reduce) { .fx-shadows .blob { animation: shadowFade .1s forwards !important; } .hotspot.always { animation: none; } }
