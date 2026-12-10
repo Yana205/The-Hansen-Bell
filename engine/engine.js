@@ -20,6 +20,7 @@ let holdUntil = 0;          // heavy lines block advancing until this time
 let sceneStart = performance.now();   // camera moves run on the scene's clock, so they never reset between panels
 let lastChapter = null;     // chapter cards play when this changes
 let waitUntil = 0;          // a beat's animation is still playing
+let history = [];           // steps the player has seen: { scene, panel, line, flags } (back arrow, same chapter only)
 const timers = new Set();   // per-panel timers, cleared on every render
 
 // ---------------- helpers ----------------
@@ -417,7 +418,7 @@ function render({ fromBlack = false, fadeIn } = {}) {
   const olds = [...$stage.querySelectorAll('.wrap')];
   $stage.insertBefore(wrap, $portrait.isConnected ? $portrait : null);
   if (!$portrait.isConnected) $stage.append($portrait);
-  if (!$home.isConnected || !$music.isConnected) mountMusic();
+  if (!$home.isConnected || !$music.isConnected || !$back.isConnected) mountMusic();
   if (cut) olds.forEach((o) => o.remove()); else later(() => olds.forEach((o) => o.remove()), dur * 1000 + 50);
 
   if (p.cg || p.black || p.burst) setPortrait(null);
@@ -438,9 +439,18 @@ function render({ fromBlack = false, fadeIn } = {}) {
   if (DEV) renderDev();
 }
 
+function snapshot() {
+  const top = history[history.length - 1];
+  if (top && top.scene === S.scene && top.panel === S.panel && top.line === S.line) return;
+  history.push({ scene: S.scene, panel: S.panel, line: S.line, flags: { ...S.flags } });
+  if (history.length > 400) history.shift();
+  syncBack();
+}
+
 function renderLine() {
   $stage.querySelector('.text')?.remove();
   const p = panel(), line = p.lines?.[S.line];
+  if (line || !p.lines?.length) snapshot();
   if (!line) return p.auto ? null : showChoices();
   setPortrait(portraitFor(line));
   const style = { ...(G.styles?.[line.style || (line.speaker ? 'dialog' : 'narration')] || {}), ...(p.text || {}), ...(line.css || {}) };
@@ -478,6 +488,7 @@ function showChoices() {
   const p = panel(), list = (p.choices || []).filter((c) => test(c.if));
   if (!list.length) return false;
   busy = true;
+  $back.classList.toggle('off', history.length < 2 || chapterOf(history[history.length - 2].scene)?.id !== chapterOf(S.scene)?.id);
   const box = el('div', 'choices');
   list.forEach((c, i) => {
     const b = el('button', 'choice'); b.textContent = c.label;
@@ -532,10 +543,33 @@ const $home = el('button', 'music-btn home-btn');
 $home.innerHTML = `${FRAME_SVG(64, 64, 12)}<svg class="notes" viewBox="0 0 64 64" aria-hidden="true"><g><path d="M32 13 L10 31 h6 v19 h12 V38 h8 v12 h12 V31 h6 Z"/></g></svg>`;
 $home.setAttribute('aria-label', 'Main menu');
 $home.onclick = (e) => { e.stopPropagation(); audio.stopNow(); audio.setWarp(0, 0.1); titleScreen(); };
-const mountMusic = () => { syncMusic(); $stage.append($music); if (!$stage.querySelector('.screen.menu')) $stage.append($home); else $home.remove(); };
+// Back: one step at a time, within the current chapter. Flags go back too, so choices and clues can be redone.
+const $back = el('button', 'music-btn back-btn');
+$back.innerHTML = `${FRAME_SVG(64, 64, 12)}<svg class="notes" viewBox="0 0 64 64" aria-hidden="true"><g><path d="M38 16 L20 32 L38 48 L43 43 L30 32 L43 21 Z"/></g></svg>`;
+$back.setAttribute('aria-label', 'Back');
+$back.onclick = (e) => { e.stopPropagation(); goBack(); };
+function canGoBack() {
+  if (!S || history.length < 2 || $stage.querySelector('.screen')) return false;
+  if (busy && !$stage.querySelector('.choices')) return false;   // mid-transition / zooming into a spot
+  const prev = history[history.length - 2];
+  return chapterOf(prev.scene)?.id === chapterOf(S.scene)?.id;
+}
+function syncBack() { $back.classList.toggle('off', !canGoBack()); }
+function goBack() {
+  if (!canGoBack()) return;
+  history.pop();                                   // where we are
+  const prev = history.pop();                      // where we go (it is pushed again when shown)
+  clearTimers(); typing = null; holdUntil = 0; waitUntil = 0; armed = null;
+  const sceneChanged = prev.scene !== S.scene;
+  S.scene = prev.scene; S.panel = prev.panel; S.line = prev.line; S.flags = { ...prev.flags };
+  if (sceneChanged) { sceneStart = performance.now(); playMusic(scene().music); }
+  busy = false; save(); render({});
+}
+
+const mountMusic = () => { syncMusic(); $stage.append($music); if (!$stage.querySelector('.screen.menu')) $stage.append($home, $back); else { $home.remove(); $back.remove(); } syncBack(); };
 
 function titleScreen() {
-  clearTimers(); setPortrait(null);
+  clearTimers(); setPortrait(null); history = [];
   const saved = localStorage.getItem(SAVE_KEY);
   const seen = seenEndings();
   const s = el('div', 'screen menu');
@@ -567,6 +601,7 @@ function start(fresh) {
   audio.play(null, { fade: 1.2 });          // menu music out; scenes bring their own
   $stage.innerHTML = ''; mountMusic();
   audio.setWarp(0, 0.1);
+  history = [];
   if (fresh || !localStorage.getItem(SAVE_KEY)) { S = freshState(); lastChapter = null; return enterScene(S.scene, 0, { hold: false }); }
   S = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (!G.scenes[S.scene]) S = freshState();
@@ -646,9 +681,10 @@ $stage.addEventListener('click', advance);
 addEventListener('pointerdown', () => audio.unlock(), { once: true });
 addEventListener('keydown', (e) => {
   if (e.key === ' ' || e.key === 'Enter') { if (!busy) { e.preventDefault(); advance(); } }
+  if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); goBack(); }
   if (!DEV || !S) return;
   if (e.key === 'ArrowRight') go(null);
-  if (e.key === 'ArrowLeft') { S.panel = Math.max(0, S.panel - 1); S.line = 0; render(); }
+
   if (e.key === 'r') { S = freshState(); lastChapter = null; enterScene(S.scene, 0, { hold: false }); }
 });
 const rescale = () => document.documentElement.style.setProperty('--scale', Math.min($stage.clientWidth / 600, $stage.clientHeight / 900).toFixed(3));

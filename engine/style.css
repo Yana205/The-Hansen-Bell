@@ -271,3 +271,7 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 .home-btn { right: calc(max(12px, env(safe-area-inset-right)) + max(44px, calc(56px * var(--scale, 1))) + 10px); }
 .home-btn .notes g { fill: var(--note); }
 .text.burst-text { font-size: max(17px, calc(27px * var(--scale, 1))) !important; }
+/* back arrow: top-left, only when there is a step to go back to in this chapter */
+.back-btn { right: auto; left: max(12px, env(safe-area-inset-left)); transition: opacity .3s, filter .2s; }
+.back-btn .notes g { fill: var(--note); }
+.back-btn.off { opacity: 0 !important; pointer-events: none; }
