@@ -99,13 +99,10 @@ One motif: a music-box lullaby (the game's "Lacie"). Rules:
 
 ## Tech
 
-Engine: custom static web engine (no build step). See README.md.
-- All game content lives in `data/game.json` (or the Supabase `game_data` row if `engine/config.js` is filled). Engine code never contains story text.
-- `editor.html` = live editor with preview; persists via GitHub PAT commit, Supabase, or download.
-- Scene ids: s1_gate, s2_courtyard, s3_corridor, s4_doctor, s5_courtyard_dusk, s6_corridor_night, s7_cistern, s8_finale, e3_dawn. Endings: ending1, ending2, ending3.
-- Backgrounds: `assets/bg/`: portrait crops (2:3) + a sky layer (texture + mask) per exterior; courtyard also has glow + dust, and a `night` variant (blue) that swaps in after `truth_found` together with Lev's night sprite. Cistern crossfades with its water-shine twin (`shimmer`). Only the dawn orchard is still a placeholder SVG.
-- CGs: `assets/cg/` are full-screen takeovers (`cg` on a panel), never mixed with sprites. `view` crops a page into scroll beats.
-- Sprites: `assets/chars/<who>/<pose>.png`, transparent. One portrait at a time (speaker), Miriam bottom-left 60%, Lorenz bottom-right 75%, Lev bottom-right 65%. Pipeline: tools/asset-pipeline/.
-- Animation: one `fx` per scene (push, flicker, cold-flicker, glow, punch, strands); stillness is the default. `auto` = timed beat.
-- Still missing: music box close-up, Ending 1 embrace CG (cg-ending1-kiss), dawn courtyard (Ending 3), blue corridor (scene 6).
-Aspect: vertical-friendly panels encouraged (manga reading direction, top to bottom).
+Engine: custom static web engine (no build step). See README.md. Build spec: hansen-bell-build-spec.txt (6 scenes + secret path, 3 choices, 3 endings).
+- All content lives in `data/game.json` (generated once by tools/build_game_data.py; edit it in `editor.html` after that). Lines with `draft: true` are placeholder writing to replace.
+- Flags: heardMusic (choice 1), levTrust (choice 2), truth (desk hotspot in the ward, or the secret path), night (palette swap in scene 5).
+- Scenes: s1_facade, s2_corridor, s3_courtyard, s4_ward, s5_courtyard_late, s6_bell → e1_embrace (no truth) / e2_harvest (truth); secret door on the facade → x1_cistern → x2_dawn. Endings: ending1, ending2, ending3.
+- Assets: flat `assets/` with the spec names (sprites are transparent .png). Stand-ins to replace: bg-corridor-blue, bg-courtyard-dawn (color grades), cg-music-box (drawn placeholder). Audio is synthesized (engine/audio.js) until real files are added via `url`.
+- Layout: everything sits on a 2:3 art plate that covers the stage; phones in portrait fill the screen and crop the sides. Hotspot/glow coordinates are % of the plate.
+- itch.io: `tools/build-itch.sh` → `dist/the-hansen-bell-itch.zip` (index.html at root, game files only).

@@ -1,129 +1,111 @@
-:root {
-  --sky: #0b1a22;
-  --ink: #07090c;
-  --paper: #efe7d6;
-  --amber: #e0a85a;
-  --cold: #bfe3ff;
-  --gutter: 14px;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at 50% 20%, #10242d 0%, #05080b 70%); color: var(--paper); overflow: hidden; }
+:root { --ink: #07090c; --paper: #efe7d6; --amber: #e0a85a; --cold: #bfe3ff; --gutter: 14px; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--paper); overflow: hidden; overscroll-behavior: none; }
 body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-font-smoothing: antialiased; }
 
+/* Stage: a 2:3 page on desktop; on phones in portrait it fills the whole screen (the art plate covers it). */
 #stage {
   position: relative;
-  height: min(100vh, calc(100vw * 1.5));
-  aspect-ratio: var(--aspect, 2 / 3);
-  max-width: 100vw;
-  background: var(--ink);
-  overflow: hidden;
-  user-select: none;
-  cursor: pointer;
-  box-shadow: 0 0 80px rgba(0,0,0,.8);
+  height: 100vh; height: 100dvh;
+  width: min(100vw, calc(100vh * 2 / 3)); width: min(100vw, calc(100dvh * 2 / 3));
+  background: var(--ink); overflow: hidden;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  cursor: pointer; box-shadow: 0 0 80px rgba(0,0,0,.8);
 }
+@media (max-aspect-ratio: 2/3) { #stage { width: 100vw; } }
 
-/* ---------- panel frame + layouts ---------- */
-.frame { position: absolute; inset: 0; overflow: hidden; background: #000; animation-duration: var(--dur, .8s); animation-fill-mode: both; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
-.layout-full .frame { inset: 0; }
-.layout-tall .frame { inset: var(--gutter) 18%; outline: 3px solid #000; box-shadow: 0 0 0 var(--gutter) var(--paper); }
-.layout-wide .frame { inset: 28% var(--gutter); outline: 3px solid #000; box-shadow: 0 0 0 var(--gutter) var(--paper); }
-.layout-inset .frame { inset: 8%; outline: 3px solid #000; box-shadow: 0 0 0 var(--gutter) var(--paper); }
-.layout-tall, .layout-wide, .layout-inset { background: var(--paper); position: absolute; inset: 0; }
-.layout-full { position: absolute; inset: 0; }
-
+/* ---------- frame / camera / plate ---------- */
+.wrap { position: absolute; inset: 0; }
+.black-hold { background: #000; animation: fade .4s both; z-index: 1; }
+.frame { position: absolute; inset: 0; overflow: hidden; background: #000; animation-duration: var(--dur, .6s); animation-fill-mode: both; animation-timing-function: ease-in-out; }
+.cam { position: absolute; inset: 0; transform-origin: center; will-change: transform; container-type: size; }
+.plate { position: absolute; left: 50%; top: 50%; width: max(100cqw, 66.667cqh); height: max(100cqh, 150cqw); translate: -50% -50%; overflow: hidden; }
 .bg, .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.bg.kenburns { animation: kenburns 24s ease-in-out infinite alternate; }
-.tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; transition: background 1.2s; }
+.cg { position: absolute; max-width: none; }
+.tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; }
 .tint-amber { background: radial-gradient(ellipse at 50% 70%, rgba(255,170,70,.55), rgba(10,30,40,.35)); }
 .tint-blue  { background: radial-gradient(ellipse at 50% 40%, rgba(150,210,255,.55), rgba(0,10,30,.6)); mix-blend-mode: hard-light; opacity: .7; }
 .tint-none  { background: transparent; }
-.tone { position: absolute; inset: 0; pointer-events: none; opacity: var(--tone, 0); background-image: radial-gradient(rgba(0,0,0,.55) 1px, transparent 1.6px); background-size: 5px 5px; mix-blend-mode: multiply; }
-.warp .frame { animation: warp 6s ease-in-out infinite; }
 
-/* ---------- sprites ---------- */
-.sprites { position: absolute; inset: 0; pointer-events: none; }
-.sprite { position: absolute; bottom: 0; height: 88%; transform: translateX(-50%); animation-duration: var(--dur, .8s); animation-fill-mode: both; }
-.sprite.flip { transform: translateX(-50%) scaleX(-1); }
-.sprite-missing { position: absolute; bottom: 4%; width: 26%; height: 70%; transform: translateX(-50%); border: 2px dashed rgba(255,255,255,.35); display: grid; place-items: center; color: rgba(255,255,255,.5); font: 12px monospace; }
-
-/* ---------- living background layers ---------- */
-.cam { position: absolute; inset: 0; transform-origin: center; will-change: transform; }
-.cg { position: absolute; max-width: none; }
+/* ---------- ambient layers (one loop per scene) ---------- */
 .sky { position: absolute; inset: 0; background-repeat: repeat-x; background-position: 0 0;
   -webkit-mask-image: var(--mask); mask-image: var(--mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-  animation: skyDrift var(--sky-dur, 60s) linear infinite; }
-.stars, .glow, .shimmer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.shimmer { animation: shimmer 5s ease-in-out infinite; }
+  animation: skyDrift var(--sky-dur, 60s) ease-in-out infinite alternate; }
+.stars, .shimmer, .chandelier { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .stars { animation: twinkle 4.5s ease-in-out infinite; }
-.glow { mix-blend-mode: screen; animation: breathe 7s ease-in-out infinite; }
+.shimmer { animation: shimmer 5s ease-in-out infinite; }
+.chandelier { animation: sway 9s ease-in-out infinite alternate; }
+.glowspot { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,196,110,.95), rgba(230,150,60,.45) 40%, transparent 70%); animation: doorBreathe 5s ease-in-out infinite; }
 .dust { position: absolute; inset: 0; pointer-events: none; }
-.dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 214, 150, .85); box-shadow: 0 0 6px rgba(255, 190, 110, .8); animation: mote 14s linear infinite; }
-.mist { position: absolute; left: -50%; right: -50%; bottom: 0; height: 26%; pointer-events: none;
-  background: radial-gradient(ellipse at 30% 100%, rgba(170, 200, 225, .32), transparent 60%), radial-gradient(ellipse at 75% 100%, rgba(150, 185, 215, .26), transparent 55%);
-  filter: blur(8px); animation: mist 40s ease-in-out infinite alternate; }
-.amb-flicker { animation: lampFlicker 3.2s steps(1) infinite; }
+.dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,214,150,.85); box-shadow: 0 0 6px rgba(255,190,110,.8); animation: mote 14s linear infinite; }
+.dust.down i { animation-name: moteDown; }
+.leaf { position: absolute; top: 22%; left: -8%; width: 4%; pointer-events: none; animation: leaf 20s linear infinite; }
+.leaf svg { width: 100%; overflow: visible; }
+.leaf path { fill: #2b2a18; stroke: #0b0a06; stroke-width: .8; }
+.ripple { position: absolute; width: 12%; aspect-ratio: 3 / 1; translate: -50% -50%; border-radius: 50%; border: 1.5px solid rgba(220,240,255,.7); pointer-events: none; opacity: 0; animation: ripple var(--every, 8s) ease-out infinite; }
+.amb-flicker { animation: lampFlicker 3s steps(1) infinite; }
 .amb-cold-flicker { animation: coldFlicker 9s ease-in-out infinite; }
-.fx-glow { position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1; border-radius: 50%; opacity: 0; mix-blend-mode: screen; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 196, 110, .95), rgba(230, 150, 60, .45) 40%, transparent 70%); transition: opacity 2.5s ease-in; }
-.fx-glow.on { opacity: 1; }
-.fx-punch { animation: punch .45s cubic-bezier(.2, 1.6, .4, 1) both; }
-.fx-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; z-index: 2; animation: flash .55s ease-out both; }
+.amb-dawn-rise { animation: dawnRise 30s ease-in-out forwards; }
+
+/* ---------- directed effects ---------- */
+.fx-nudge { animation: nudge .5s ease-out forwards; }
+.fx-punch { animation: punch var(--punch-ms, 100ms) cubic-bezier(.2,1.4,.4,1) forwards; }
+.fx-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; z-index: 2; animation: flash var(--flash-ms, 150ms) ease-out both; }
+.fx-red { position: absolute; width: 60%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(circle, rgba(200,0,10,.85), rgba(150,0,0,.45) 35%, transparent 70%); animation: redPulse 1.1s ease-in-out infinite; }
+.fx-drain { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 3; transition: opacity var(--drain, 3s) ease-in; }
+.fx-drain.on { opacity: 1; }
 .fx-strands { position: absolute; inset: 0; pointer-events: none; }
 .fx-strands svg { position: absolute; top: -10%; width: 6%; height: 60%; opacity: .35; animation: strand 9s ease-in-out infinite; }
 .fx-strands path { fill: none; stroke: #111; stroke-width: .8; }
 
-@keyframes shimmer { 0%, 100% { opacity: 0 } 50% { opacity: 1 } }
-@keyframes skyDrift { from { background-position: 0% 0 } to { background-position: 200% 0 } }
-@keyframes twinkle { 0%, 100% { opacity: 1 } 30% { opacity: .45 } 55% { opacity: .9 } 75% { opacity: .55 } }
-@keyframes breathe { 0%, 100% { opacity: .18 } 50% { opacity: .55 } }
-@keyframes mote { 0% { transform: translate(0, 0); opacity: 0 } 15% { opacity: .9 } 85% { opacity: .7 } 100% { transform: translate(40px, -90px); opacity: 0 } }
-@keyframes mist { from { transform: translateX(-6%) } to { transform: translateX(6%) } }
-@keyframes lampFlicker { 0% { filter: brightness(1) } 12% { filter: brightness(.95) } 19% { filter: brightness(1.04) } 33% { filter: brightness(.97) } 47% { filter: brightness(1.05) } 61% { filter: brightness(.96) } 78% { filter: brightness(1.02) } 90% { filter: brightness(.95) } }
-@keyframes coldFlicker { 0%, 100% { filter: brightness(1) saturate(.95) } 40% { filter: brightness(.93) saturate(.85) hue-rotate(-6deg) } 70% { filter: brightness(.97) saturate(.9) } }
-@keyframes punch { 0% { transform: scale(1) } 40% { transform: scale(1.14) } 100% { transform: scale(1.07) } }
-@keyframes flash { 0% { opacity: .95 } 100% { opacity: 0 } }
-@keyframes strand { 0%, 100% { transform: translate(0, 0) rotate(-3deg) } 50% { transform: translate(12px, 18px) rotate(4deg) } }
+/* ---------- hotspots ---------- */
+.hotspot { position: absolute; z-index: 2; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; border-radius: 40% 40% 6% 6%; }
+.hotspot.hint-shimmer { animation: hint 6s linear infinite; }
+.hotspot.revealed { box-shadow: 0 0 22px 6px rgba(130,190,255,.5), inset 0 0 30px rgba(130,190,255,.45); animation: none; }
+.hotspot:focus-visible { outline: 1px dashed rgba(255,255,255,.6); }
 
 /* ---------- dialog portraits ---------- */
-/* Anchored to the bottom edge, each kept to its own half so the center of the frame stays clear. */
+/* Bottom-anchored, each in its own half so the center stays clear; only the speaker is shown. */
 .portraits { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .portrait { position: absolute; bottom: 0; width: 48%; opacity: 0; transition: opacity var(--pfade, 200ms) linear; }
 .portrait.on { opacity: 1; }
 .portrait.side-left { left: 0; }
 .portrait.side-right { right: 0; }
-.portrait img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 18px rgba(0,0,0,.55)); }
+.portrait img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 18px rgba(0,0,0,.55)); transform-origin: 50% 100%; animation: breathe 4s ease-in-out infinite; }
 .portrait.side-left img { object-position: left bottom; }
 .portrait.side-right img { object-position: right bottom; }
-.has-portrait .sprites { display: none; } /* only one character on screen during dialog */
+.portrait.enter-up { animation: enterUp .4s ease-out both; }
+.portrait.enter-right { animation: enterRight .7s cubic-bezier(.2,.7,.2,1) both; }
 
 /* ---------- text ---------- */
-.text { position: absolute; left: 6%; right: 6%; z-index: 5; line-height: 1.35; animation: fade .4s both; }
-.text.pos-bottom { bottom: 5%; }
-.text.pos-top { top: 5%; }
+.text { position: absolute; left: 5%; right: 5%; z-index: 5; line-height: 1.4; animation: fade .3s both; }
+.text.pos-bottom { bottom: max(4%, env(safe-area-inset-bottom)); }
+.text.pos-top { top: max(5%, env(safe-area-inset-top)); }
 .text.pos-middle { top: 50%; transform: translateY(-50%); }
-.text.pos-left { left: 5%; right: 50%; top: 10%; }
-.text.pos-right { left: 50%; right: 5%; top: 10%; }
-.text .speaker { display: block; font-size: .72em; letter-spacing: .14em; text-transform: uppercase; margin-bottom: .3em; opacity: .9; }
-.box-dark { background: linear-gradient(180deg, rgba(5,10,14,.82), rgba(5,10,14,.92)); border: 1px solid rgba(224,168,90,.35); padding: .9em 1.1em; }
-.box-bubble { background: rgba(6,9,12,.86); border: 2px solid #f4efe3; border-radius: 22px; padding: .8em 1.1em; }
+.text .speaker { position: absolute; top: 0; left: 1em; translate: 0 -55%; font-size: .66em; letter-spacing: .16em; text-transform: uppercase; padding: .25em .8em; background: #0a0f13; border: 1px solid rgba(224,168,90,.45); }
+.box-dark { background: linear-gradient(180deg, rgba(5,10,14,.84), rgba(5,10,14,.93)); border: 1px solid rgba(224,168,90,.35); padding: 1.05em 1.1em .9em; }
+.box-bubble { background: rgba(6,9,12,.88); border: 2px solid #f4efe3; border-radius: 22px; padding: 1.05em 1.1em .8em; }
 .box-paper { background: #e9dfc8; color: #2a2218; padding: 1em 1.2em; box-shadow: 0 6px 30px rgba(0,0,0,.6); transform: rotate(-1deg); }
 .box-none { text-shadow: 0 2px 10px #000, 0 0 2px #000; }
 .align-center { text-align: center; }
 .cursor::after { content: '▾'; margin-left: .4em; opacity: .6; animation: blink 1s infinite; }
 
 /* ---------- choices ---------- */
-.choices { position: absolute; inset: auto 8% 30% 8%; z-index: 8; display: flex; flex-direction: column; gap: 10px; }
-.choice { font: inherit; font-size: 20px; color: var(--paper); background: rgba(6,10,14,.9); border: 1px solid rgba(224,168,90,.6); padding: 12px 16px; cursor: pointer; text-align: left; transition: background .2s, transform .2s; }
-.choice:hover, .choice:focus { background: rgba(60,40,15,.95); transform: translateX(6px); outline: none; }
+.choices { position: absolute; left: 8%; right: 8%; bottom: 30%; z-index: 8; display: flex; flex-direction: column; gap: 10px; }
+.choice { font: inherit; font-size: max(16px, calc(20px * var(--scale, 1))); color: var(--paper); background: rgba(6,10,14,.92); border: 1px solid rgba(224,168,90,.6); padding: .7em 1em; min-height: 48px; cursor: pointer; text-align: left; transition: background .2s, transform .2s; }
+.choice:hover, .choice:focus-visible { background: rgba(60,40,15,.95); transform: translateX(6px); outline: none; }
 
 /* ---------- screens ---------- */
 .screen { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at 50% 30%, #12303b, #04070a 75%); text-align: center; padding: 10%; animation: fade 1.2s both; }
-.screen h1 { font-weight: normal; font-size: 46px; margin: 0 0 10px; letter-spacing: .04em; }
-.screen button { font: inherit; font-size: 20px; color: var(--paper); background: transparent; border: 1px solid rgba(224,168,90,.6); padding: 10px 28px; cursor: pointer; min-width: 220px; }
+.screen.ending-card { background: #000; animation-duration: 2s; }
+.screen h1 { font-weight: normal; font-size: max(26px, calc(44px * var(--scale, 1))); margin: 0 0 10px; letter-spacing: .06em; }
+.screen button { font: inherit; font-size: max(17px, calc(20px * var(--scale, 1))); color: var(--paper); background: transparent; border: 1px solid rgba(224,168,90,.6); padding: 12px 28px; min-height: 48px; cursor: pointer; min-width: 220px; }
 .screen button:hover { background: rgba(224,168,90,.15); }
 .screen .small { opacity: .6; font-size: 14px; }
 
-/* ---------- dev overlay ---------- */
+/* ---------- dev ---------- */
 #dev { position: fixed; top: 8px; left: 8px; z-index: 99; font: 12px/1.4 ui-monospace, monospace; background: rgba(0,0,0,.8); color: #9fe; padding: 8px 10px; max-width: 320px; border: 1px solid #234; }
 #dev select { max-width: 100%; }
 #dev .flag { cursor: pointer; }
@@ -131,33 +113,40 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 #toast { position: fixed; bottom: 10px; right: 10px; z-index: 99; font: 12px monospace; background: #0a2a1a; color: #8f8; padding: 6px 10px; opacity: 0; transition: opacity .4s; }
 #toast.show { opacity: 1; }
 
-/* ---------- animations ---------- */
+/* ---------- entry animations ---------- */
 .in-fade { animation-name: fade; }
 .in-slide-up { animation-name: slideUp; }
-.in-slide-down { animation-name: slideDown; }
-.in-slide-left { animation-name: slideLeft; }
-.in-slide-right { animation-name: slideRight; }
 .in-zoom-in { animation-name: zoomIn; }
-.in-zoom-out { animation-name: zoomOut; }
-.in-shake { animation-name: shake; }
-.in-flicker { animation-name: flicker; }
 .in-none { animation: none; }
 
 @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
 @keyframes slideUp { from { opacity: 0; transform: translateY(8%) } to { opacity: 1; transform: none } }
-@keyframes slideDown { from { opacity: 0; transform: translateY(-8%) } to { opacity: 1; transform: none } }
-@keyframes slideLeft { from { opacity: 0; transform: translateX(8%) } to { opacity: 1; transform: none } }
-@keyframes slideRight { from { opacity: 0; transform: translateX(-8%) } to { opacity: 1; transform: none } }
 @keyframes zoomIn { from { opacity: 0; transform: scale(1.12) } to { opacity: 1; transform: none } }
-@keyframes zoomOut { from { opacity: 0; transform: scale(.9) } to { opacity: 1; transform: none } }
-@keyframes shake { 0%,100% { transform: none } 10%,50%,90% { transform: translate(-6px,3px) } 30%,70% { transform: translate(6px,-3px) } }
-@keyframes flicker { 0%,18%,22%,60%,64%,100% { opacity: 1 } 20%,62% { opacity: .2 } }
-@keyframes kenburns { from { transform: scale(1.02) translate(0,0) } to { transform: scale(1.12) translate(-2%,-2%) } }
-@keyframes warp { 0%,100% { filter: none; transform: none } 50% { filter: hue-rotate(-12deg) contrast(1.1); transform: skewX(.6deg) scale(1.01) } }
+@keyframes enterUp { from { opacity: 0; transform: translateY(40px) } to { opacity: 1; transform: none } }
+@keyframes enterRight { from { opacity: 0; transform: translateX(35%) } to { opacity: 1; transform: none } }
+@keyframes breathe { 0%, 100% { transform: scale(1) skewX(0deg) } 50% { transform: scale(1.008) skewX(.25deg) } }
+@keyframes skyDrift { from { background-position: 0% 0 } to { background-position: var(--sky-drift, 4%) 0 } }
+@keyframes twinkle { 0%, 100% { opacity: 1 } 30% { opacity: .45 } 55% { opacity: .9 } 75% { opacity: .55 } }
+@keyframes shimmer { 0%, 100% { opacity: 0 } 50% { opacity: 1 } }
+@keyframes sway { from { transform: rotate(-1.5deg) } to { transform: rotate(1.5deg) } }
+@keyframes doorBreathe { 0%, 100% { opacity: .6 } 50% { opacity: .9 } }
+@keyframes mote { 0% { transform: translate(0, 0); opacity: 0 } 15% { opacity: .9 } 85% { opacity: .7 } 100% { transform: translate(40px, -90px); opacity: 0 } }
+@keyframes moteDown { 0% { transform: translate(0, 0); opacity: 0 } 15% { opacity: .8 } 85% { opacity: .6 } 100% { transform: translate(14px, 110px); opacity: 0 } }
+@keyframes leaf { 0%, 70% { transform: translate(0, 0) rotate(0); opacity: 0 } 71% { opacity: .9 } 99% { transform: translate(2600%, 420%) rotate(540deg); opacity: .9 } 100% { opacity: 0 } }
+@keyframes ripple { 0% { opacity: .8; transform: scale(.1) } 40% { opacity: 0; transform: scale(1.4) } 100% { opacity: 0; transform: scale(1.4) } }
+@keyframes lampFlicker { 0% { opacity: 1 } 14% { opacity: .93 } 21% { opacity: 1 } 37% { opacity: .9 } 44% { opacity: .98 } 63% { opacity: .92 } 79% { opacity: 1 } 91% { opacity: .94 } }
+@keyframes coldFlicker { 0%, 100% { filter: brightness(1) } 40% { filter: brightness(.93) saturate(.85) } 70% { filter: brightness(.97) } }
+@keyframes dawnRise { from { filter: brightness(1) } to { filter: brightness(1.1) } }
+@keyframes nudge { 0% { transform: scale(1) } 45% { transform: scale(1.018) } 100% { transform: scale(1.012) } }
+@keyframes punch { 0% { transform: scale(1) } 100% { transform: scale(var(--punch, 1.15)) } }
+@keyframes flash { 0% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes redPulse { 0%, 100% { opacity: .65 } 50% { opacity: 1 } }
+@keyframes strand { 0%, 100% { transform: translate(0, 0) rotate(-3deg) } 50% { transform: translate(12px, 18px) rotate(4deg) } }
+@keyframes hint { 0%, 96.6% { box-shadow: none } 96.7%, 100% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.85) } }
 @keyframes blink { 50% { opacity: 0 } }
 
 /* stillness for players who ask for it */
 @media (prefers-reduced-motion: reduce) {
-  .sky, .stars, .glow, .shimmer, .dust i, .mist, .amb-flicker, .amb-cold-flicker, .fx-strands svg, .bg.kenburns { animation: none !important; }
+  .sky, .stars, .shimmer, .chandelier, .glowspot, .dust i, .leaf, .ripple, .amb-flicker, .amb-cold-flicker, .fx-strands svg, .portrait img, .fx-red { animation: none !important; }
   .cam { transition: none !important; }
 }

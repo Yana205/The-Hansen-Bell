@@ -3,3 +3,5 @@
 node_modules/
 # Reference-only manga scans: never ship
 images/closeup-alsomt-kiss-*.jpg
+dist/
+_mobiletest.html

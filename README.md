@@ -13,6 +13,13 @@ tools/gen-placeholder-bgs.mjs   regenerates the placeholder SVG backgrounds
 supabase/schema.sql   optional live backend
 ```
 
+## itch.io build
+
+```
+./tools/build-itch.sh        # -> dist/the-hansen-bell-itch.zip
+```
+Upload as HTML, tick "This file will be played in the browser". Embed options: viewport 540 × 810, enable the fullscreen button, "Mobile friendly" on, orientation Portrait.
+
 ## Run locally
 
 ```

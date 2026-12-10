@@ -267,6 +267,13 @@ function panelForm(f) {
     field('CG view', p, 'view', { json: true, placeholder: '{"x":0,"y":0,"w":100,"h":55}  % of the image (page scroll beats)' }),
     field('black', p, 'black', { type: 'checkbox' }),
     field('auto advance (s)', p, 'auto', { type: 'number', placeholder: 'timed beat, no click' }),
+    field('setting override', p, 'setting', { options: settingOpts() }),
+    field('set flags on arrival', p, 'set', { json: true, placeholder: '{"night": true}' }),
+    field('crossfade (s)', p, 'xfade', { type: 'number', placeholder: 'default 0.6' }),
+    field('hard cut', p, 'cut', { type: 'checkbox' }),
+    field('portrait fade (s)', p, 'portraitFade', { type: 'number', placeholder: 'default 0.2' }),
+    field('stop music after (s)', p, 'stopMusicAfter', { type: 'number' }),
+    field('hotspots', p, 'hotspots', { json: true, placeholder: '[{"x":43,"y":58,"w":14,"h":15,"goto":"panelId","set":{"truth":true},"hint":"shimmer"}]  % of the 2:3 art' }),
     field('show if', p, 'if', { json: true }),
     field('then goto', p, 'goto', { placeholder: 'panelId | scene:id | end:ending1 | @next (blank = next panel)' }),
     field('branch', p, 'branch', { json: true, placeholder: '[{"if":{"truth_found":true},"goto":"panelId"}]' })));
@@ -301,6 +308,7 @@ function panelForm(f) {
   const ls = h('fieldset', {}, h('legend', {}, 'Lines'));
   p.lines.forEach((l, i) => ls.append(h('div', { class: 'card' },
     h('div', { class: 'inline' }, field('speaker', l, 'speaker', { options: charOpts() }), field('style', l, 'style', { options: styleOpts() }), field('pose', l, 'pose', { placeholder: 'portrait pose' })),
+    h('div', { class: 'inline' }, field('heavy (1.5s hold)', l, 'heavy', { type: 'checkbox' }), field('portrait enters', l, 'enter', { options: ['', 'up', 'right'] }), field('draft', l, 'draft', { type: 'checkbox' })),
     field('text', l, 'text', { type: 'textarea' }),
     h('div', { class: 'inline' }, field('position', l, 'position', { options: POSITIONS }), field('speed', l, 'speed', { type: 'number', placeholder: 'cps' }), field('sfx', l, 'sfx', { options: ['', ...Object.keys(G.audio)] })),
     h('div', { class: 'bar' },

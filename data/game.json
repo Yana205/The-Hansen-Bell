@@ -2,20 +2,24 @@
   "meta": {
     "title": "The Hansen Bell",
     "version": 1,
-    "startScene": "s1_gate",
+    "startScene": "s1_facade",
     "aspect": "2/3",
     "defaultFont": "body",
-    "textSpeed": 28,
+    "textSpeed": 25,
     "thoughtSpeaker": "miriam",
     "portraitFade": 0.2,
     "variants": [
       {
         "if": {
-          "truth_found": true
+          "night": true
         },
         "variant": "night"
       }
-    ]
+    ],
+    "heavyHold": 1.5,
+    "sceneHold": 1,
+    "xfade": 0.6,
+    "sceneFade": 0.6
   },
   "fonts": {
     "body": {
@@ -60,35 +64,37 @@
     },
     "chapter": {
       "font": "title",
-      "size": 44,
+      "size": 40,
       "color": "#f1e6c8",
       "box": "none",
       "align": "center"
     }
   },
   "audio": {
-    "lullaby": {
-      "url": "",
+    "musicbox": {
+      "synth": "musicbox",
       "loop": true,
-      "volume": 0.6,
-      "note": "music-box lullaby, clean"
+      "volume": 0.5,
+      "note": "synth stand-in: add url to replace"
     },
-    "lullaby_warped": {
-      "url": "",
+    "musicbox_warped": {
+      "synth": "musicbox",
       "loop": true,
-      "volume": 0.6,
-      "warp": true,
-      "note": "same lullaby, played wrong (or leave url empty: the engine warps 'lullaby' live)"
-    },
-    "night_ambience": {
-      "url": "",
-      "loop": true,
-      "volume": 0.35
+      "volume": 0.5,
+      "warp": true
     },
     "bell": {
-      "url": "",
-      "loop": false,
-      "volume": 1
+      "synth": "bell",
+      "volume": 0.9
+    },
+    "heartbeat": {
+      "synth": "heartbeat",
+      "loop": true,
+      "volume": 0.9
+    },
+    "drip": {
+      "synth": "drip",
+      "volume": 0.45
     }
   },
   "characters": {
@@ -110,11 +116,11 @@
         ]
       },
       "sprites": {
-        "neutral": "assets/chars/miriam/neutral.png",
-        "melancholy": "assets/chars/miriam/melancholy.png",
-        "teary": "assets/chars/miriam/teary.png",
-        "crying": "assets/chars/miriam/crying.png",
-        "wistful": "assets/chars/miriam/wistful.png"
+        "neutral": "assets/sprite-miriam-neutral.png",
+        "melancholy": "assets/sprite-miriam-melancholy.png",
+        "teary": "assets/sprite-miriam-teary.png",
+        "crying": "assets/sprite-miriam-crying.png",
+        "wistful": "assets/sprite-miriam-wistful.png"
       }
     },
     "lorenz": {
@@ -126,10 +132,10 @@
       },
       "defaultPose": "talk",
       "sprites": {
-        "standing": "assets/chars/lorenz/standing.png",
-        "talk": "assets/chars/lorenz/talk.png",
-        "profile": "assets/chars/lorenz/profile.png",
-        "intense": "assets/chars/lorenz/intense.png"
+        "standing": "assets/sprite-lorenz-standing.png",
+        "profile": "assets/sprite-lorenz-profile.png",
+        "talk": "assets/sprite-lorenz-talk.png",
+        "intense": "assets/sprite-lorenz-intense.png"
       }
     },
     "lev": {
@@ -140,287 +146,220 @@
         "height": 65
       },
       "defaultPose": "neutral",
-      "sprites": {
-        "neutral": "assets/chars/lev/neutral.png",
-        "night": "assets/chars/lev/night.png",
-        "sitting": "assets/chars/lev/sitting.png",
-        "smile": "assets/chars/lev/smile.png",
-        "smile-alt": "assets/chars/lev/smile-alt.png",
-        "talk": "assets/chars/lev/talk.png",
-        "warning": "assets/chars/lev/warning.png"
-      },
       "variants": {
         "night": {
-          "neutral": "night",
-          "sitting": "night"
+          "neutral": "night"
         }
+      },
+      "sprites": {
+        "neutral": "assets/sprite-lev-neutral.png",
+        "night": "assets/sprite-lev-night.png",
+        "sitting": "assets/sprite-lev-sitting.png",
+        "smile": "assets/sprite-lev-smile.png",
+        "smile-alt": "assets/sprite-lev-smile-alt.png",
+        "talk": "assets/sprite-lev-talk.png",
+        "warning": "assets/sprite-lev-warning.png"
       }
     }
   },
   "settings": {
-    "gate": {
-      "name": "Gate",
-      "bg": "assets/bg/gate.jpg",
-      "tint": "none",
-      "sky": {
-        "texture": "assets/bg/gate-sky.jpg",
-        "mask": "assets/bg/gate-skymask.png",
-        "height": 20.2,
-        "speed": 60
-      },
-      "stars": "assets/bg/gate-stars.png"
-    },
-    "courtyard": {
-      "name": "Courtyard",
-      "bg": "assets/bg/courtyard-warm.jpg",
-      "tint": "none",
-      "sky": {
-        "texture": "assets/bg/courtyard-warm-sky.jpg",
-        "mask": "assets/bg/courtyard-warm-skymask.png",
-        "height": 38.7,
-        "speed": 60
-      },
-      "glow": "assets/bg/courtyard-warm-glow.png",
-      "dust": {
-        "x": 4,
-        "y": 48,
-        "w": 42,
-        "h": 30,
-        "count": 14
-      },
-      "variants": {
-        "night": {
-          "bg": "assets/bg/courtyard-blue.jpg",
-          "sky": {
-            "texture": "assets/bg/courtyard-blue-sky.jpg",
-            "mask": "assets/bg/courtyard-blue-skymask.png",
-            "height": 38.5,
-            "speed": 90
-          },
-          "glow": null,
-          "dust": null,
-          "mist": true,
-          "ambient": "cold-flicker"
+    "facade": {
+      "name": "Facade (JESUS HILFE)",
+      "bg": "assets/bg-facade.jpg",
+      "stars": "assets/bg-facade-stars.png",
+      "glows": [
+        {
+          "x": 57,
+          "y": 53,
+          "r": 17
         }
+      ]
+    },
+    "corridor_amber": {
+      "name": "Corridor (warm)",
+      "bg": "assets/bg-corridor-amber.jpg",
+      "ambient": "flicker",
+      "dust": {
+        "x": 25,
+        "y": 8,
+        "w": 50,
+        "h": 55,
+        "count": 16,
+        "dir": "down"
       }
     },
-    "corridor": {
-      "name": "Corridor",
-      "bg": "assets/bg/corridor-warm.jpg",
-      "tint": "none",
-      "_TODO": "add variants.night with the blue corridor when it exists (scene 6 already asks for it)"
+    "corridor_blue": {
+      "name": "Corridor (night)",
+      "bg": "assets/bg-corridor-blue.jpg",
+      "ambient": "cold-flicker"
     },
-    "doctor_room": {
-      "name": "Doctor's room",
-      "bg": "assets/bg/doctor_room.jpg",
-      "tint": "none"
+    "courtyard_amber": {
+      "name": "Courtyard (night, warm)",
+      "bg": "assets/bg-courtyard-amber.jpg",
+      "leaf": true,
+      "sky": {
+        "texture": "assets/bg-courtyard-amber-sky.jpg",
+        "mask": "assets/bg-courtyard-skymask.png",
+        "height": 38.7,
+        "drift": 4,
+        "speed": 60
+      }
+    },
+    "courtyard_blue": {
+      "name": "Courtyard (late, blue)",
+      "bg": "assets/bg-courtyard-blue.jpg",
+      "sky": {
+        "texture": "assets/bg-courtyard-blue-sky.jpg",
+        "mask": "assets/bg-courtyard-skymask.png",
+        "height": 38.5,
+        "drift": 4,
+        "speed": 60
+      }
+    },
+    "courtyard_dawn": {
+      "name": "Courtyard (dawn)",
+      "bg": "assets/bg-courtyard-dawn.jpg",
+      "ambient": "dawn-rise"
+    },
+    "ward": {
+      "name": "The ward",
+      "bg": "assets/bg-ward-amber.jpg",
+      "chandelier": {
+        "src": "assets/bg-ward-amber-chandelier.png",
+        "origin": "65.2% 0%"
+      }
     },
     "cistern": {
       "name": "Cistern",
-      "bg": "assets/bg/cistern.jpg",
-      "shimmer": "assets/bg/cistern-shine.jpg",
-      "tint": "blue"
-    },
-    "orchard_dawn": {
-      "name": "Orchard wall (dawn)",
-      "bg": "assets/bg/orchard_dawn.svg",
-      "tint": "none"
+      "bg": "assets/bg-cistern-amber.jpg",
+      "shimmer": "assets/bg-cistern-amber-shine.jpg",
+      "ripple": {
+        "x": 38,
+        "y": 74,
+        "every": 8,
+        "sfx": "drip"
+      }
     }
   },
   "flags": {
-    "listened_music_box": false,
-    "pressed_lev": false,
-    "truth_found": false,
-    "shielded_lev": false,
-    "went_to_bed": false
+    "heardMusic": false,
+    "levTrust": false,
+    "truth": false,
+    "night": false
   },
   "chapters": [
     {
       "id": "ch1",
-      "title": "Chapter 1 · Rounds",
+      "title": "Chapter 1",
       "scenes": [
-        "s1_gate",
-        "s2_courtyard",
-        "s3_corridor"
+        "s1_facade",
+        "s2_corridor",
+        "s3_courtyard"
       ]
     },
     {
       "id": "ch2",
-      "title": "Chapter 2 · The Visit",
+      "title": "Chapter 2",
       "scenes": [
-        "s4_doctor",
-        "s5_courtyard_dusk"
+        "s4_ward",
+        "s5_courtyard_late"
       ]
     },
     {
       "id": "ch3",
-      "title": "Chapter 3 · The Bell",
+      "title": "Chapter 3",
       "scenes": [
-        "s6_corridor_night",
-        "s7_cistern",
-        "s8_finale"
+        "s6_bell",
+        "e1_embrace",
+        "e2_harvest"
       ],
       "poses": {
         "lorenz": "intense"
       }
+    },
+    {
+      "id": "secret",
+      "title": "Secret path",
+      "scenes": [
+        "x1_cistern",
+        "x2_dawn"
+      ]
     }
   ],
   "scenes": {
-    "s1_gate": {
-      "title": "Gate",
-      "setting": "gate",
-      "note": "Intro. Miriam arrives. 1900, walls, isolation. No choices.",
-      "music": {
-        "track": "night_ambience",
-        "fade": 2
-      },
+    "s1_facade": {
+      "title": "Facade",
+      "setting": "facade",
+      "next": "s2_corridor",
+      "note": "Stars twinkle; doorway glow breathes. SECRET: the small arched door under the staircase.",
       "panels": [
         {
           "id": "s1p1",
-          "layout": "full",
           "anim": {
             "in": "fade",
-            "duration": 3
+            "duration": 2.5
           },
-          "lines": [
+          "hotspots": [
             {
-              "style": "chapter",
-              "text": "Chapter 1 · Rounds"
+              "id": "secret_door",
+              "x": 35,
+              "y": 68,
+              "w": 44,
+              "h": 16,
+              "goto": "scene:x1_cistern",
+              "hint": "shimmer",
+              "secret": true,
+              "label": "The small door under the stairs"
             }
-          ]
-        },
-        {
-          "id": "s1p2",
-          "layout": "full",
-          "anim": {
-            "in": "none"
-          },
-          "fx": {
-            "type": "glow",
-            "x": 57,
-            "y": 55,
-            "r": 16,
-            "delay": 1.5,
-            "duration": 3
-          },
+          ],
           "lines": [
             {
               "style": "narration",
-              "text": "[Jerusalem, 1900. Write the arrival here. The doorway glows as she enters.]"
-            }
-          ]
-        }
-      ],
-      "next": "s2_courtyard"
-    },
-    "s2_courtyard": {
-      "title": "Courtyard — meeting Lev",
-      "setting": "courtyard",
-      "note": "Meets Lev. Small choice: sketch him / ask about his bandages.",
-      "music": {
-        "track": "night_ambience"
-      },
-      "panels": [
-        {
-          "id": "s2p0_moon",
-          "cg": "assets/cg/cg-lev-moon.jpg",
-          "anim": {
-            "in": "fade",
-            "duration": 1.5
-          },
-          "lines": [
+              "text": "Jerusalem, 1900. The road from the city ends at a wall.",
+              "draft": true
+            },
             {
               "style": "narration",
-              "text": "[A boy under the moon, by the wall.]"
-            }
-          ]
-        },
-        {
-          "id": "s2p1",
-          "layout": "full",
-          "lines": [
-            {
-              "speaker": "lev",
-              "text": "[Lev's first line]"
-            }
-          ]
-        },
-        {
-          "id": "s2p2",
-          "layout": "full",
-          "lines": [
+              "text": "JESUS HILFE. The letters are carved deep, as if someone feared they would wear away.",
+              "draft": true
+            },
             {
               "style": "thought",
-              "text": "[Miriam's thought]"
-            }
-          ],
-          "choices": [
-            {
-              "label": "Sketch him",
-              "goto": "s2p3_sketch"
-            },
-            {
-              "label": "Ask about his bandages",
-              "goto": "s2p3_bandages"
+              "text": "They say no one here is ever discharged. They said it kindly, as if it were a comfort.",
+              "heavy": true,
+              "draft": true
             }
           ]
-        },
-        {
-          "id": "s2p3_sketch",
-          "layout": "full",
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[Sketch branch]"
-            },
-            {
-              "speaker": "lev",
-              "pose": "smile",
-              "text": "[Lev, quietly]"
-            }
-          ],
-          "goto": "@next"
-        },
-        {
-          "id": "s2p3_bandages",
-          "cg": "assets/cg/cg-lev-hands-loose.jpg",
-          "fit": "contain",
-          "lines": [
-            {
-              "speaker": "lev",
-              "text": "[Bandages branch]"
-            }
-          ],
-          "goto": "@next"
         }
-      ],
-      "next": "s3_corridor"
+      ]
     },
-    "s3_corridor": {
-      "title": "Corridor — rounds",
-      "setting": "corridor",
-      "note": "Hears the music box through the doctor's door. Choice: stop to listen / keep walking.",
-      "music": {
-        "track": "lullaby",
-        "volume": 0.25
-      },
+    "s2_corridor": {
+      "title": "Corridor",
+      "setting": "corridor_amber",
+      "next": "s3_courtyard",
+      "note": "Lamp flicker + dust drifting down. CHOICE 1.",
       "panels": [
         {
-          "id": "s3p1",
-          "layout": "full",
+          "id": "s2p1",
           "lines": [
             {
               "style": "narration",
-              "text": "[A music box, behind the doctor's door.]"
+              "text": "My first rounds. The lamps hum like something breathing.",
+              "draft": true
+            },
+            {
+              "style": "narration",
+              "text": "Behind the doctor's door, a sound. Small, bright, mechanical.",
+              "draft": true
             }
           ],
           "choices": [
             {
-              "label": "Stop to listen",
+              "label": "Stop and listen",
               "set": {
-                "listened_music_box": true
+                "heardMusic": true
               },
-              "goto": "s3p2_listen"
+              "goto": "s2p2_listen"
             },
             {
               "label": "Keep walking",
@@ -429,495 +368,579 @@
           ]
         },
         {
-          "id": "s3p2_listen",
-          "cg": "assets/cg/cg-corridor-lamp.jpg",
-          "fx": "flicker",
+          "id": "s2p2_listen",
+          "cut": true,
+          "music": {
+            "track": "musicbox",
+            "fade": 1.5
+          },
           "lines": [
             {
-              "style": "narration",
-              "text": "[She stops. The lamp hums. The lullaby.]"
+              "style": "thought",
+              "text": "A music box. A lullaby I have never heard, and somehow know.",
+              "heavy": true,
+              "draft": true
             }
           ],
           "goto": "@next"
         }
-      ],
-      "next": "s4_doctor"
+      ]
     },
-    "s4_doctor": {
-      "title": "Doctor's room",
-      "setting": "doctor_room",
-      "note": "Lorenz. Charming, polite, wrong. The music box plays its lullaby.",
+    "s3_courtyard": {
+      "title": "Courtyard (night)",
+      "setting": "courtyard_amber",
+      "next": "s4_ward",
       "music": {
-        "track": "lullaby",
+        "track": null,
         "fade": 2
       },
+      "note": "Sky drifts 4% over 60s + a leaf every ~20s. Lev enters. CHOICE 2.",
       "panels": [
         {
-          "id": "s4p0",
-          "layout": "full",
+          "id": "s3p1_meet",
+          "cg": "assets/cg-meet-lev.jpg",
+          "lines": [
+            {
+              "style": "narration",
+              "text": "In the courtyard, a boy sits against the wall as if he has been waiting for years.",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s3p2",
+          "lines": [
+            {
+              "speaker": "lev",
+              "text": "You're the new sister. You'll want to look at my hands. Everyone does.",
+              "enter": "up",
+              "draft": true
+            },
+            {
+              "speaker": "miriam",
+              "text": "Only if you'll let me.",
+              "draft": true
+            }
+          ],
+          "choices": [
+            {
+              "label": "Ask about the bandages",
+              "set": {
+                "levTrust": true
+              },
+              "goto": "s3p3_hands"
+            },
+            {
+              "label": "Let it go",
+              "goto": "s3p4_letgo"
+            }
+          ]
+        },
+        {
+          "id": "s3p3_hands",
+          "cg": "assets/cg-lev-hands-loose.jpg",
+          "fit": "contain",
+          "cut": true,
+          "lines": [
+            {
+              "speaker": "lev",
+              "text": "It doesn't hurt. That's the strange part. It never has.",
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "I came here in eighty-seven. I was seventeen.",
+              "heavy": true,
+              "draft": true
+            }
+          ],
+          "goto": "s3p5"
+        },
+        {
+          "id": "s3p4_letgo",
+          "lines": [
+            {
+              "speaker": "lev",
+              "text": "Kind of you. Or careful.",
+              "pose": "smile",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s3p5",
+          "lines": [
+            {
+              "style": "thought",
+              "text": "He doesn't look seventeen. He doesn't look any age at all.",
+              "draft": true
+            }
+          ]
+        }
+      ]
+    },
+    "s4_ward": {
+      "title": "The ward",
+      "setting": "ward",
+      "next": "s5_courtyard_late",
+      "note": "Chandelier sways. Lorenz enters from the right. ONE investigation click on the desk sets truth.",
+      "panels": [
+        {
+          "id": "s4p0_card",
+          "black": true,
+          "auto": 1.5,
           "lines": [
             {
               "style": "chapter",
-              "text": "Chapter 2 · The Visit"
+              "text": "CHAPTER 2",
+              "position": "middle"
             }
           ]
         },
         {
           "id": "s4p1",
-          "layout": "full",
           "lines": [
             {
-              "speaker": "lorenz",
-              "pose": "standing",
-              "text": "[Lorenz greets her]"
+              "style": "narration",
+              "text": "The ward. Two beds, both made, both empty.",
+              "draft": true
             }
           ]
         },
         {
           "id": "s4p2",
-          "layout": "full",
+          "lines": [
+            {
+              "speaker": "lorenz",
+              "text": "Sister Miriam. I hoped the Order would send someone like you.",
+              "pose": "standing",
+              "enter": "right",
+              "draft": true
+            },
+            {
+              "speaker": "lorenz",
+              "text": "Our patients are discharged when they are well. Their names are in the records, if you are curious.",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s4p3_music",
           "if": {
-            "listened_music_box": true
+            "heardMusic": true
           },
           "lines": [
             {
               "speaker": "lorenz",
-              "text": "[You were listening at my door, weren't you?]"
+              "text": "You heard my music box. A gift, a long time ago. Longer than you would think.",
+              "draft": true
             }
           ]
         },
         {
-          "id": "s4p3_rattled",
-          "cg": "assets/cg/cg-lorenz-rattled.jpg",
+          "id": "s4p4_rattled",
+          "cg": "assets/cg-lorenz-rattled.jpg",
           "fit": "contain",
-          "anim": {
-            "in": "none"
-          },
+          "cut": true,
           "lines": [
             {
-              "style": "narration",
-              "text": "[His one crack: a single beat. Move or delete this panel.]"
-            }
-          ]
-        }
-      ],
-      "next": "s5_courtyard_dusk"
-    },
-    "s5_courtyard_dusk": {
-      "title": "Courtyard — dusk",
-      "setting": "courtyard",
-      "note": "Lev warns her: 'don't follow the bell.' Choice: press him / let it go.",
-      "music": {
-        "track": null,
-        "fade": 3
-      },
-      "panels": [
-        {
-          "id": "s5p1",
-          "layout": "full",
-          "lines": [
-            {
-              "speaker": "lev",
-              "text": "Don't follow the bell."
-            }
-          ],
-          "choices": [
-            {
-              "label": "Press him",
-              "set": {
-                "pressed_lev": true
-              },
-              "goto": "s5p2"
-            },
-            {
-              "label": "Let it go",
-              "goto": "@next"
+              "speaker": "lorenz",
+              "text": "Forgive me. You resemble someone I knew.",
+              "heavy": true,
+              "draft": true
             }
           ]
         },
         {
-          "id": "s5p2",
-          "layout": "full",
-          "lines": [
+          "id": "s4p5_desk",
+          "cut": true,
+          "hotspots": [
             {
-              "speaker": "lev",
-              "text": "[What he says when pressed]"
+              "id": "desk",
+              "x": 43,
+              "y": 58,
+              "w": 14,
+              "h": 15,
+              "goto": "s4p6_records",
+              "set": {
+                "truth": true
+              },
+              "hint": "shimmer",
+              "label": "The records on the night table"
             }
-          ]
-        }
-      ],
-      "next": "s6_corridor_night",
-      "poses": {
-        "lev": "warning"
-      }
-    },
-    "s6_corridor_night": {
-      "title": "Corridor — night, the bell",
-      "setting": "corridor",
-      "note": "THE decision point. Bell = single deep strike, then silence.",
-      "music": {
-        "track": null,
-        "fade": 0.5
-      },
-      "panels": [
-        {
-          "id": "s6p0",
-          "layout": "full",
+          ],
           "lines": [
             {
-              "style": "chapter",
-              "text": "Chapter 3 · The Bell"
+              "style": "narration",
+              "text": "He is called away. The records lie on the night table.",
+              "draft": true
             }
           ]
         },
         {
-          "id": "s6p1",
-          "layout": "full",
-          "sfx": "bell",
-          "filter": {
-            "tint": "blue"
-          },
-          "fx": {
-            "type": "push",
-            "scale": 1.05,
-            "duration": 12
-          },
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[The bell.]"
-            }
-          ],
-          "choices": [
-            {
-              "label": "Follow the bell",
-              "goto": "scene:s8_finale"
-            },
-            {
-              "label": "Go to the cellar door",
-              "goto": "scene:s7_cistern"
-            },
-            {
-              "label": "Go back to bed",
-              "set": {
-                "went_to_bed": true
-              },
-              "goto": "scene:s8_finale"
-            }
-          ]
-        }
-      ],
-      "variant": "night"
-    },
-    "s7_cistern": {
-      "title": "Cistern — the register",
-      "setting": "cistern",
-      "note": "Only if she investigates. Cold blue light. Entering sets truth_found.",
-      "onEnter": {
-        "set": {
-          "truth_found": true
-        }
-      },
-      "music": {
-        "track": "lullaby_warped",
-        "fade": 2
-      },
-      "panels": [
-        {
-          "id": "s7p1",
-          "layout": "full",
-          "filter": {
-            "tint": "blue"
+          "id": "s4p6_records",
+          "if": {
+            "truth": true
           },
           "lines": [
             {
               "style": "register",
-              "text": "[Register entry: name · discharged 1889 · ... 1897]"
+              "text": "Discharged, 1889: E. Haddad. Discharged, 1891: R. Nassar. Discharged, 1893: L. Adler.",
+              "draft": true
+            },
+            {
+              "style": "narration",
+              "text": "Beside each name, in the doctor's hand, a second date. Haddad, 1899. Nassar, 1899. Adler: tonight.",
+              "heavy": true,
+              "draft": true
+            },
+            {
+              "style": "thought",
+              "text": "Discharged. They never left.",
+              "heavy": true,
+              "draft": true
             }
           ]
         }
-      ],
-      "next": "s8_finale"
+      ]
     },
-    "s8_finale": {
-      "title": "Courtyard — center (finale)",
-      "setting": "courtyard",
-      "note": "Ending select. Endings 1 & 2 use the same camera angle.",
-      "music": {
-        "track": "lullaby",
-        "fade": 2
-      },
+    "s5_courtyard_late": {
+      "title": "Courtyard (late)",
+      "setting": "courtyard_amber",
+      "next": "s6_bell",
+      "note": "THE PALETTE SWAP: background and Lev swap warm to dark together, 800 ms.",
       "panels": [
         {
-          "id": "s8_branch",
-          "branch": [
+          "id": "s5p1",
+          "lines": [
             {
-              "if": {
-                "truth_found": false
-              },
-              "goto": "e1_p0_almost"
+              "style": "narration",
+              "text": "Late. The lamps go out one by one.",
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "You came back.",
+              "draft": true
             }
-          ],
-          "goto": "s8_choice"
+          ]
         },
         {
-          "id": "s8_choice",
-          "layout": "full",
+          "id": "s5p2_swap",
+          "setting": "courtyard_blue",
+          "set": {
+            "night": true
+          },
+          "xfade": 0.8,
+          "portraitFade": 0.8,
+          "lines": [
+            {
+              "speaker": "lev",
+              "text": "Listen to me, Sister.",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s5p3",
+          "setting": "courtyard_blue",
+          "lines": [
+            {
+              "speaker": "lev",
+              "text": "Don't follow the bell.",
+              "pose": "warning",
+              "heavy": true,
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "When it rings tonight, stay in your room. Whatever he says.",
+              "pose": "warning",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s5p4_moon",
+          "if": {
+            "levTrust": true
+          },
+          "cg": "assets/cg-lev-moon.jpg",
+          "lines": [
+            {
+              "speaker": "lev",
+              "text": "I've heard it ring every year since eighty-seven. I'm the only one still here to hear it.",
+              "heavy": true,
+              "draft": true
+            }
+          ]
+        }
+      ]
+    },
+    "s6_bell": {
+      "title": "The bell",
+      "setting": "corridor_blue",
+      "note": "Bell sound. CHOICE 3; Hesitate adds one Lorenz line, then the same path.",
+      "panels": [
+        {
+          "id": "s6p1",
+          "sfx": "bell",
+          "lines": [
+            {
+              "style": "narration",
+              "text": "The bell. One strike. Then nothing at all.",
+              "heavy": true,
+              "draft": true
+            },
+            {
+              "style": "thought",
+              "text": "I should be afraid. I am not, and that frightens me more.",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s6p2",
           "lines": [
             {
               "speaker": "lorenz",
-              "text": "[Lorenz is waiting in the courtyard.]"
+              "text": "Miriam. Come to me.",
+              "draft": true
             }
           ],
           "choices": [
             {
-              "label": "Confront him",
-              "goto": "e2_p1"
+              "label": "Go to him",
+              "goto": "s6p4_branch"
             },
             {
-              "label": "Confront him — stand in front of Lev",
-              "set": {
-                "shielded_lev": true
-              },
-              "goto": "e2_p1"
-            },
-            {
-              "label": "Run with Lev",
-              "goto": "scene:e3_dawn"
+              "label": "Hesitate",
+              "goto": "s6p3_hesitate"
             }
           ]
         },
         {
-          "id": "e1_p0_almost",
-          "cg": "assets/cg/cg-ending1-almost.jpg",
+          "id": "s6p3_hesitate",
+          "lines": [
+            {
+              "speaker": "lorenz",
+              "text": "You're afraid of me now. Someone has been talking to you.",
+              "heavy": true,
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s6p4_branch",
+          "branch": [
+            {
+              "if": {
+                "truth": true
+              },
+              "goto": "scene:e2_harvest"
+            }
+          ],
+          "goto": "scene:e1_embrace"
+        }
+      ]
+    },
+    "e1_embrace": {
+      "title": "Ending I - The Embrace",
+      "note": "No truth. Dialog stops.",
+      "music": {
+        "track": null,
+        "fade": 1
+      },
+      "panels": [
+        {
+          "id": "e1p1_almost",
+          "cg": "assets/cg-ending1-almost.jpg",
           "anim": {
             "in": "fade",
-            "duration": 2.5
+            "duration": 2
           },
           "fx": {
             "type": "push",
             "scale": 1.04,
             "duration": 4,
+            "delay": 2,
             "ease": "linear"
           },
-          "auto": 6
+          "auto": 8
         },
         {
-          "id": "e1_p1",
-          "layout": "full",
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[Ending 1 — the embrace. TODO: cg-ending1-kiss.jpg]"
-            }
-          ]
-        },
-        {
-          "id": "e1_p2",
-          "layout": "full",
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[Over his shoulder: the cellar door, slightly open.]"
-            }
-          ],
-          "goto": "end:ending1"
-        },
-        {
-          "id": "e2_p1",
-          "layout": "full",
-          "music": {
-            "track": "lullaby_warped"
-          },
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[Ending 2 — same pose, same angle, twisted]"
-            }
-          ]
-        },
-        {
-          "id": "e2_page_hold",
-          "cg": "assets/cg/cg-ending2-page.jpg",
+          "id": "e1p2_hold",
+          "cg": "assets/cg-ending2-page.jpg",
           "view": {
             "x": 0,
             "y": 0,
             "w": 100,
             "h": 72
           },
-          "anim": {
-            "in": "none"
-          },
-          "fx": {
-            "type": "push",
-            "scale": 1.04,
-            "duration": 3
-          },
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[The hold.]"
-            }
-          ]
-        },
+          "xfade": 1.2,
+          "auto": 4.2,
+          "goto": "end:ending1"
+        }
+      ]
+    },
+    "e2_harvest": {
+      "title": "Ending II - The Harvest",
+      "note": "Truth found.",
+      "music": {
+        "track": null,
+        "fade": 1
+      },
+      "panels": [
         {
-          "id": "e2_page_her",
-          "cg": "assets/cg/cg-ending2-page.jpg",
-          "view": {
-            "x": 5,
-            "y": 74.5,
-            "w": 44.5,
-            "h": 25.5
-          },
-          "anim": {
-            "in": "none"
-          },
-          "fx": {
-            "type": "push",
-            "scale": 1.04,
-            "duration": 3
-          },
-          "lines": [
-            {
-              "speaker": "miriam",
-              "text": "[Her last line]"
-            }
-          ]
-        },
-        {
-          "id": "e2_page_his",
-          "cg": "assets/cg/cg-ending2-page.jpg",
-          "view": {
-            "x": 52.5,
-            "y": 74.5,
-            "w": 42.5,
-            "h": 25.5
-          },
-          "anim": {
-            "in": "none"
-          },
-          "fx": {
-            "type": "push",
-            "scale": 1.04,
-            "duration": 3
-          },
-          "lines": [
-            {
-              "speaker": "lorenz",
-              "text": "[His line]"
-            }
-          ]
-        },
-        {
-          "id": "e2_hold",
-          "cg": "assets/cg/cg-ending2-harvest.jpg",
+          "id": "e2p1_almost",
+          "cg": "assets/cg-ending1-almost.jpg",
           "anim": {
             "in": "fade",
-            "duration": 0.6
+            "duration": 2
           },
           "fx": {
             "type": "push",
-            "scale": 1.05,
-            "duration": 10
+            "scale": 1.04,
+            "duration": 4,
+            "delay": 2,
+            "ease": "linear"
           },
-          "lines": [
-            {
-              "speaker": "lorenz",
-              "text": "[Final dialog]"
-            }
-          ]
+          "auto": 8
         },
         {
-          "id": "e2_note_lev",
-          "if": {
-            "shielded_lev": false
+          "id": "e2p2_hold",
+          "cg": "assets/cg-ending2-page.jpg",
+          "view": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 72
           },
-          "cg": "assets/cg/cg-ending2-harvest.jpg",
-          "anim": {
-            "in": "none"
+          "xfade": 1.2,
+          "music": {
+            "track": "heartbeat",
+            "fade": 0.5
           },
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[He takes Lev's heart.]"
-            }
-          ]
+          "fx": {
+            "type": "nudge",
+            "delay": 1.6
+          },
+          "auto": 3
         },
         {
-          "id": "e2_note_miriam",
-          "if": {
-            "shielded_lev": true
-          },
-          "cg": "assets/cg/cg-ending2-harvest.jpg",
-          "anim": {
-            "in": "none"
-          },
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[He takes Miriam's heart.]"
-            }
-          ]
+          "id": "e2p3_her",
+          "cg": "assets/cg-ending2-herface.jpg",
+          "cut": true,
+          "auto": 1.2
         },
         {
-          "id": "e2_face",
-          "cg": "assets/cg/cg-ending2-face.jpg",
-          "anim": {
-            "in": "none"
-          },
-          "lines": [
-            {
-              "speaker": "miriam",
-              "text": "[The line before the rip]"
-            }
-          ]
+          "id": "e2p4_his",
+          "cg": "assets/cg-ending2-hisface.jpg",
+          "cut": true,
+          "auto": 1.2
         },
         {
-          "id": "e2_rip",
-          "cg": "assets/cg/cg-ending2-claw.jpg",
-          "anim": {
-            "in": "none"
+          "id": "e2p5_rip",
+          "cg": "assets/cg-harvest-rip.jpg",
+          "cut": true,
+          "stopMusicAfter": 1.35,
+          "fx": {
+            "type": "harvest",
+            "scale": 1.15,
+            "ms": 100,
+            "flash": 150,
+            "x": 32,
+            "y": 57,
+            "drainDelay": 2,
+            "drain": 3
           },
-          "fx": "punch",
-          "auto": 1.1
-        },
-        {
-          "id": "e2_black",
-          "black": true,
-          "anim": {
-            "in": "none"
-          },
-          "auto": 2,
+          "auto": 5.4,
           "goto": "end:ending2"
         }
       ]
     },
-    "e3_dawn": {
-      "title": "Ending 3 — the orchard wall",
-      "setting": "orchard_dawn",
-      "note": "The only daylight scene.",
-      "music": {
-        "track": null,
-        "fade": 3
-      },
+    "x1_cistern": {
+      "title": "Secret: the cistern",
+      "setting": "cistern",
+      "next": "x2_dawn",
+      "note": "Water shimmer + drip ripple every 8s + drip sound. Music box reveals the truth early.",
       "panels": [
         {
-          "id": "e3p1",
-          "layout": "full",
-          "anim": {
-            "in": "fade",
-            "duration": 3
-          },
+          "id": "x1p1",
           "lines": [
             {
               "style": "narration",
-              "text": "[Over the orchard wall, at dawn.]"
+              "text": "Under the stairs, a door that should be locked. Steps down, into the sound of water.",
+              "draft": true
+            },
+            {
+              "style": "thought",
+              "text": "Something down here is keeping time.",
+              "draft": true
             }
           ]
         },
         {
-          "id": "e3p2_kiss",
-          "cg": "assets/cg/cg-ending3-kiss.jpg",
+          "id": "x1p2_box",
+          "cg": "assets/cg-music-box.jpg",
+          "set": {
+            "truth": true
+          },
+          "music": {
+            "track": "musicbox",
+            "fade": 2
+          },
+          "lines": [
+            {
+              "style": "narration",
+              "text": "A music box, open on the ledge. Inside the lid, a list of names. Every patient. Every year.",
+              "heavy": true,
+              "draft": true
+            },
+            {
+              "style": "thought",
+              "text": "Discharged. They never left.",
+              "heavy": true,
+              "draft": true
+            }
+          ]
+        }
+      ]
+    },
+    "x2_dawn": {
+      "title": "Secret: dawn",
+      "setting": "courtyard_dawn",
+      "music": {
+        "track": null,
+        "fade": 3
+      },
+      "note": "First warm light; brightness rises 10% slowly.",
+      "panels": [
+        {
+          "id": "x2p1",
+          "lines": [
+            {
+              "style": "narration",
+              "text": "Dawn. The first warm light I've seen in this place.",
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "You found the other way out.",
+              "pose": "smile",
+              "enter": "up",
+              "draft": true
+            },
+            {
+              "speaker": "miriam",
+              "text": "Then come with me.",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "x2p2_kiss",
+          "cg": "assets/cg-ending3-kiss.jpg",
           "anim": {
             "in": "fade",
             "duration": 2
@@ -926,16 +949,11 @@
             {
               "type": "push",
               "scale": 1.03,
-              "duration": 12
+              "duration": 10
             },
             "strands"
           ],
-          "lines": [
-            {
-              "style": "narration",
-              "text": "[The payoff.]"
-            }
-          ],
+          "auto": 8,
           "goto": "end:ending3"
         }
       ]
@@ -943,13 +961,13 @@
   },
   "endings": {
     "ending1": {
-      "title": "Ending 1 · The Embrace"
+      "title": "ENDING I - THE EMBRACE"
     },
     "ending2": {
-      "title": "Ending 2 · The Heart"
+      "title": "ENDING II - THE HARVEST"
     },
     "ending3": {
-      "title": "Ending 3 · Dawn"
+      "title": "SECRET ENDING - DAWN"
     }
   }
 }
