@@ -1,4 +1,10 @@
+<a href="https://yanaifraimov.itch.io/hansen-bell"><img src="docs/banner.png" alt="The Hansen Bell" width="100%"></a>
+
 # The Hansen Bell
+
+**[▶ Play it on itch.io](https://yanaifraimov.itch.io/hansen-bell)** (browser, desktop and mobile)
+
+Jerusalem, 1900. One asylum, one night, three endings. A gothic visual novel set in Hansen House, the former leper asylum.
 
 Gothic visual novel. Static web game: no build step, runs on GitHub Pages / Vercel / any static host.
 
