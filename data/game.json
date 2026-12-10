@@ -22,7 +22,7 @@
     "sceneFade": 0.6,
     "logo": "assets/logo-hansen-bell.png",
     "menuBg": "assets/bg-main-menu.jpg",
-    "menuMusic": "kanon",
+    "menuMusic": "ost",
     "chapterFadeOut": 1.4,
     "chapterHold": 1.8,
     "chapterFadeIn": 1.8
@@ -81,33 +81,19 @@
     }
   },
   "audio": {
+    "ost": {
+      "url": "assets/music-hansen-bell-ost.mp3",
+      "loop": true,
+      "volume": 0.42,
+      "warp": 0,
+      "note": "Hansen Bell OST (original): menu + background"
+    },
     "musicbox": {
-      "url": "assets/music-music-box-alice.m4a",
       "synth": "musicbox",
       "loop": true,
       "volume": 0.5,
-      "note": "Music Box Alice: the in-world music box"
-    },
-    "still_doll": {
-      "url": "assets/music-still-doll.m4a",
-      "synth": "musicbox",
-      "loop": true,
-      "volume": 0.5,
-      "note": "Still Doll: Ending I"
-    },
-    "kanon": {
-      "url": "assets/music-kanon-ending.m4a",
-      "synth": "musicbox",
-      "loop": true,
-      "volume": 0.5,
-      "note": "Wakeshima Kanon, Ending: main menu + dawn"
-    },
-    "maria": {
-      "url": "assets/music-maria-kurenai.m4a",
-      "synth": "musicbox",
-      "loop": true,
-      "volume": 0.38,
-      "note": "Maria Kurenai's Theme: the world souring (scene 5)"
+      "warp": 0,
+      "note": "the music box in the doctor's room (synth lullaby)"
     },
     "bell": {
       "synth": "bell",
@@ -377,6 +363,11 @@
       "title": "Facade",
       "setting": "facade",
       "next": "s2_corridor",
+      "music": {
+        "track": "ost",
+        "fade": 2,
+        "volume": 0.38
+      },
       "note": "Stars twinkle; doorway glow breathes. SECRET: the small arched door under the staircase.",
       "panels": [
         {
@@ -500,8 +491,9 @@
       "setting": "courtyard_amber",
       "next": "s4_ward",
       "music": {
-        "track": null,
-        "fade": 2
+        "track": "ost",
+        "fade": 3,
+        "volume": 0.38
       },
       "note": "Sky drifts 4% over 60s + a leaf every ~20s. Lev enters. CHOICE 2.",
       "panels": [
@@ -614,6 +606,11 @@
       "title": "The ward",
       "setting": "ward",
       "next": "s5_courtyard_late",
+      "music": {
+        "track": "ost",
+        "fade": 2,
+        "volume": 0.34
+      },
       "note": "Chandelier sways. Lorenz enters from the right. ONE investigation click on the desk sets truth.",
       "panels": [
         {
@@ -793,9 +790,11 @@
           "xfade": 0.8,
           "portraitFade": 0.8,
           "music": {
-            "track": "maria",
-            "fade": 3
+            "track": "ost",
+            "fade": 3,
+            "volume": 0.36
           },
+          "musicWarp": 1,
           "lines": [
             {
               "speaker": "lev",
@@ -1016,8 +1015,9 @@
       "title": "Ending I - The Embrace",
       "note": "Truth found (records), went to him anyway. Dialog stops.",
       "music": {
-        "track": "still_doll",
-        "fade": 4
+        "track": "ost",
+        "fade": 4,
+        "volume": 0.45
       },
       "panels": [
         {
@@ -1268,8 +1268,9 @@
       "title": "Secret: dawn",
       "setting": "courtyard_dawn",
       "music": {
-        "track": "kanon",
-        "fade": 4
+        "track": "ost",
+        "fade": 4,
+        "volume": 0.45
       },
       "note": "He waited where he said. Thought bursts carry her from relief to choosing him.",
       "panels": [

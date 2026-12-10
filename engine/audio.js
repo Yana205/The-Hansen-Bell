@@ -81,6 +81,7 @@ export class Audio {
   fileTrack(t, vol, fade) {
     const a = new window.Audio(t.url); a.loop = t.loop !== false; a.preservesPitch = false; a.crossOrigin = 'anonymous';
     const src = this.ctx.createMediaElementSource(a), g = this.out(vol, fade);
+    this.el = a;   // the element now playing (handy for debugging)
     src.connect(g); a.play().catch(() => {});
     let ph = 0;
     const wob = setInterval(() => {   // the lullaby slowly going wrong

@@ -449,6 +449,7 @@ function snapshot() {
   syncBack();
 }
 
+if (DEV) window.__audio = audio;
 if (DEV) window.__hb = () => ({ scene: S?.scene, panel: panel()?.id, line: S?.line, expected: panel()?.lines?.[S?.line]?.text ?? null });
 
 function renderLine() {
@@ -611,7 +612,9 @@ function titleScreen() {
 
 function start(fresh) {
   audio.unlock();
-  audio.play(null, { fade: 1.2 });          // menu music out; scenes bring their own
+  // menu music fades out, unless the first scene keeps the same track (then it simply carries on)
+  const firstTrack = G.scenes[fresh ? G.meta.startScene : JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').scene || G.meta.startScene]?.music?.track;
+  if (firstTrack !== G.meta.menuMusic) audio.play(null, { fade: 1.2 });
   $stage.innerHTML = ''; mountMusic();
   audio.setWarp(0, 0.1);
   history = [];

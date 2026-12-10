@@ -10,18 +10,16 @@ A = 'assets/'
 G['meta'].update({
     'title': 'The Hansen Bell', 'startScene': 's1_facade', 'textSpeed': 25,      # 40 ms per character
     'heavyHold': 1.5, 'sceneHold': 1, 'xfade': 0.6, 'sceneFade': 0.6, 'portraitFade': 0.2,
-    'thoughtSpeaker': 'miriam', 'logo': A + 'logo-hansen-bell.png', 'menuBg': A + 'bg-main-menu.jpg', 'menuMusic': 'kanon',
+    'thoughtSpeaker': 'miriam', 'logo': A + 'logo-hansen-bell.png', 'menuBg': A + 'bg-main-menu.jpg', 'menuMusic': 'ost',
     'chapterFadeOut': 1.4, 'chapterHold': 1.8, 'chapterFadeIn': 1.8, 'variants': [{'if': {'night': True}, 'variant': 'night'}],
 })
 G['meta'].pop('warpAfterTruth', None)
 
-# Music: files from the 'vk music' folder (licensed material: see README before publishing). `synth` is the fallback
-# used when a url is missing or the build strips licensed music (tools/build-itch.sh --synth-music).
+# Music: the original Hansen Bell OST is the background music. The in-world music box is the game's own
+# synthesized lullaby, so it stays a distinct sound that can bend (musicWarp) when reality breaks.
 G['audio'] = {
-    'musicbox': {'url': A + 'music-music-box-alice.m4a', 'synth': 'musicbox', 'loop': True, 'volume': 0.5, 'note': 'Music Box Alice: the in-world music box'},
-    'still_doll': {'url': A + 'music-still-doll.m4a', 'synth': 'musicbox', 'loop': True, 'volume': 0.5, 'note': 'Still Doll: Ending I'},
-    'kanon': {'url': A + 'music-kanon-ending.m4a', 'synth': 'musicbox', 'loop': True, 'volume': 0.5, 'note': 'Wakeshima Kanon, Ending: main menu + dawn'},
-    'maria': {'url': A + 'music-maria-kurenai.m4a', 'synth': 'musicbox', 'loop': True, 'volume': 0.38, 'note': "Maria Kurenai's Theme: the world souring (scene 5)"},
+    'ost': {'url': A + 'music-hansen-bell-ost.mp3', 'loop': True, 'volume': 0.42, 'warp': 0, 'note': 'Hansen Bell OST (original): menu + background'},
+    'musicbox': {'synth': 'musicbox', 'loop': True, 'volume': 0.5, 'warp': 0, 'note': 'the music box in the doctor\'s room (synth lullaby)'},
     'bell': {'synth': 'bell', 'volume': 0.9},
     'heartbeat': {'synth': 'heartbeat', 'loop': True, 'volume': 0.9},
     'drip': {'synth': 'drip', 'volume': 0.45},
@@ -78,7 +76,7 @@ almost = {'id': 'almost', 'cg': A + 'cg-ending1-almost.jpg', 'anim': {'in': 'fad
 hold_view = {'x': 0, 'y': 0, 'w': 100, 'h': 72}
 
 G['scenes'] = {
-    's1_facade': {'title': 'Facade', 'setting': 'facade', 'next': 's2_corridor',
+    's1_facade': {'title': 'Facade', 'setting': 'facade', 'next': 's2_corridor', 'music': {'track': 'ost', 'fade': 2, 'volume': 0.38},
                   'note': 'Stars twinkle; doorway glow breathes. SECRET: the small arched door under the staircase.',
                   'panels': [{'id': 's1p1', 'anim': {'in': 'fade', 'duration': 2.5},
                               'hotspots': [{'id': 'small_door', 'type': 'examine', 'x': 35, 'y': 68, 'w': 44, 'h': 16, 'goto': 's1p2_door', 'set': {'noticedDoor': True},
@@ -97,7 +95,7 @@ G['scenes'] = {
                                      {'label': 'Keep walking', 'goto': '@next'}]},
                         {'id': 's2p2_listen', 'cut': True, 'music': {'track': 'musicbox', 'fade': 1.5},
                          'lines': [T('DRAFT: A music box. A lullaby I have never heard, and somehow know.', pose='looking', **H)], 'goto': '@next'}]},
-    's3_courtyard': {'title': 'Courtyard (night)', 'setting': 'courtyard_amber', 'next': 's4_ward', 'music': {'track': None, 'fade': 2},
+    's3_courtyard': {'title': 'Courtyard (night)', 'setting': 'courtyard_amber', 'next': 's4_ward', 'music': {'track': 'ost', 'fade': 3, 'volume': 0.38},
                      'note': 'Sky drifts 4% over 60s + a leaf every ~20s. Lev enters. CHOICE 2.',
                      'panels': [
                          {'id': 's3p1_meet', 'cg': A + 'cg-meet-lev.jpg', 'lines': [N('DRAFT: In the courtyard, a boy sits against the wall as if he has been waiting for years.')]},
@@ -112,7 +110,7 @@ G['scenes'] = {
                                     L('lev', 'DRAFT: I came here in eighty-seven. I was seventeen.', pause=1.0, **H)], 'goto': 's3p5'},
                          {'id': 's3p4_letgo', 'lines': [L('lev', 'DRAFT: Kind of you. Or careful.', pose='smile')]},
                          {'id': 's3p5', 'lines': [T("DRAFT: He doesn't look seventeen. He doesn't look any age at all.", pose='melancholy')]}]},
-    's4_ward': {'title': 'The ward', 'setting': 'ward', 'next': 's5_courtyard_late',
+    's4_ward': {'title': 'The ward', 'setting': 'ward', 'next': 's5_courtyard_late', 'music': {'track': 'ost', 'fade': 2, 'volume': 0.34},
                 'note': 'Chandelier sways. Lorenz enters from the right. ONE investigation click on the desk sets truth.',
                 'panels': [
                     {'id': 's4p1', 'lines': [N('DRAFT: The ward. Two beds, both made, both empty.')]},
@@ -136,7 +134,7 @@ G['scenes'] = {
                           'note': 'THE PALETTE SWAP: background and Lev swap warm to dark together, 800 ms.',
                           'panels': [
                               {'id': 's5p1', 'lines': [N('DRAFT: Late. The lamps go out one by one.'), L('lev', 'DRAFT: You came back.')]},
-                              {'id': 's5p2_swap', 'setting': 'courtyard_blue', 'set': {'night': True}, 'xfade': 0.8, 'portraitFade': 0.8, 'music': {'track': 'maria', 'fade': 3},
+                              {'id': 's5p2_swap', 'setting': 'courtyard_blue', 'set': {'night': True}, 'xfade': 0.8, 'portraitFade': 0.8, 'music': {'track': 'ost', 'fade': 3, 'volume': 0.36}, 'musicWarp': 1,
                                'lines': [L('lev', 'DRAFT: Listen to me, Sister.')]},
                               {'id': 's5p3', 'setting': 'courtyard_blue', 'lines': [L('lev', "DRAFT: Don't follow the bell.", pose='warning', pause=1.0, silence=3, **H),
                                                        L('lev', "DRAFT: When it rings tonight, don't go toward it. Go down. The cellar stairs, on the left near the end of the corridor.", pose='warning'),
@@ -166,7 +164,7 @@ G['scenes'] = {
                                L('lorenz', 'DRAFT: You read them. I can see it in your face. And still you came.', pause=1.2, **H),
                                L('lorenz', 'DRAFT: No one has ever come to me knowing.', **H)], 'goto': 'scene:e1_embrace'}]},
     'e1_embrace': {'title': 'Ending I - The Embrace', 'note': 'Truth found (records), went to him anyway. Dialog stops.',
-                   'music': {'track': 'still_doll', 'fade': 4},
+                   'music': {'track': 'ost', 'fade': 4, 'volume': 0.45},
                    'panels': [dict(almost, id='e1p1_almost'),
                               {'id': 'e1p2_hold', 'cg': A + 'cg-ending2-page.jpg', 'view': hold_view, 'xfade': 1.2, 'auto': 4.2, 'goto': 'end:ending1'}]},
     'e2_harvest': {'title': 'Ending II - The Harvest', 'note': 'The easy ending: followed the bell without the truth.',
@@ -199,7 +197,7 @@ G['scenes'] = {
                                   T('DRAFT: Discharged. They never left. And Lev has been waiting thirteen years for someone to go down instead.', pose='teary', pause=1.6, silence=3, **H)]},
                        {'id': 'x1p4', 'music': {'track': None, 'fade': 3},
                         'lines': [N('DRAFT: The tunnel climbs. A little door, oiled hinges, and grey light under it.')]}]},
-    'x2_dawn': {'title': 'Secret: dawn', 'setting': 'courtyard_dawn', 'music': {'track': 'kanon', 'fade': 4},
+    'x2_dawn': {'title': 'Secret: dawn', 'setting': 'courtyard_dawn', 'music': {'track': 'ost', 'fade': 4, 'volume': 0.45},
                 'note': 'He waited where he said. Thought bursts carry her from relief to choosing him.',
                 'panels': [
                     {'id': 'x2p1', 'lines': [N("DRAFT: Dawn. The first warm light I've seen in this place."),
