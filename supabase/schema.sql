@@ -20,23 +20,31 @@ create or replace function public.is_editor() returns boolean
   language sql stable security definer set search_path = '' as
   $$ select exists (select 1 from public.editors where user_id = auth.uid()) $$;
 
+drop policy if exists "game_data readable by everyone" on public.game_data;
 create policy "game_data readable by everyone" on public.game_data
   for select to anon, authenticated using (true);
+drop policy if exists "game_data insert by editors" on public.game_data;
 create policy "game_data insert by editors" on public.game_data
   for insert to authenticated with check ((select public.is_editor()));
+drop policy if exists "game_data update by editors" on public.game_data;
 create policy "game_data update by editors" on public.game_data
   for update to authenticated using ((select public.is_editor())) with check ((select public.is_editor()));
 
 -- realtime: every open game hot-reloads when the row changes
-alter publication supabase_realtime add table public.game_data;
+do $$ begin
+  alter publication supabase_realtime add table public.game_data;
+exception when duplicate_object then null; end $$;
 
 -- public bucket for uploaded backgrounds, panels, sprites, music
 insert into storage.buckets (id, name, public) values ('assets', 'assets', true)
   on conflict (id) do nothing;
 
+drop policy if exists "assets upload by editors" on storage.objects;
 create policy "assets upload by editors" on storage.objects
   for insert to authenticated with check (bucket_id = 'assets' and (select public.is_editor()));
+drop policy if exists "assets update by editors" on storage.objects;
 create policy "assets update by editors" on storage.objects
   for update to authenticated using (bucket_id = 'assets' and (select public.is_editor()));
+drop policy if exists "assets list by editors" on storage.objects;
 create policy "assets list by editors" on storage.objects
   for select to authenticated using (bucket_id = 'assets');
