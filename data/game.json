@@ -614,6 +614,47 @@
       "note": "Chandelier sways. Lorenz enters from the right. ONE investigation click on the desk sets truth.",
       "panels": [
         {
+          "id": "s4p0_reading",
+          "cg": "assets/cg-lorenz-reading.jpg",
+          "fx": {
+            "type": "push",
+            "scale": 1.05,
+            "duration": 18
+          },
+          "lines": [
+            {
+              "style": "narration",
+              "text": "The doctor's door stands half open. He is reading, and he does not hear me.",
+              "draft": true
+            },
+            {
+              "style": "narration",
+              "text": "Not a book. A ledger. He turns the pages slowly, the way you read names you know by heart.",
+              "pause": 0.8,
+              "draft": true
+            },
+            {
+              "speaker": "lorenz",
+              "text": "Haddad... Nassar... Adler...",
+              "pause": 1.2,
+              "heavy": true,
+              "draft": true
+            },
+            {
+              "style": "thought",
+              "text": "The names of the discharged. He says them softly, like a prayer.",
+              "draft": true
+            },
+            {
+              "speaker": "lorenz",
+              "text": "You may come in, Sister. I heard you on the stairs.",
+              "pause": 1.0,
+              "heavy": true,
+              "draft": true
+            }
+          ]
+        },
+        {
           "id": "s4p1",
           "lines": [
             {
@@ -635,7 +676,14 @@
             },
             {
               "speaker": "lorenz",
-              "text": "Our patients are discharged when they are well. Their names are in the records, if you are curious.",
+              "text": "Our patients are discharged when they are well.",
+              "draft": true
+            },
+            {
+              "speaker": "lorenz",
+              "text": "Those are my records, on the night table. Do not open them, Sister. Some names are not meant for young eyes.",
+              "pause": 0.6,
+              "heavy": true,
               "draft": true
             }
           ]
@@ -713,15 +761,22 @@
               "set": {
                 "truth": true
               },
-              "delay": 1.6,
+              "hint": 3,
+              "every": 7,
               "zoom": 1.7,
-              "label": "Read the records"
+              "label": "Open his records"
             }
           ],
           "lines": [
             {
               "style": "narration",
-              "text": "He is called away. The records lie on the night table.",
+              "text": "He is called away. The records lie on the night table, exactly where he left them.",
+              "draft": true
+            },
+            {
+              "style": "thought",
+              "text": "He told me not to open them. Why would a doctor hide who has gone home?",
+              "pose": "looking",
               "draft": true
             }
           ]
@@ -767,16 +822,67 @@
       "note": "THE PALETTE SWAP: background and Lev swap warm to dark together, 800 ms.",
       "panels": [
         {
-          "id": "s5p1",
+          "id": "s5p0_wall",
+          "cg": "assets/cg-lev-wall.jpg",
+          "xfade": 1.4,
+          "views": [
+            {
+              "view": {
+                "x": 0,
+                "y": 4,
+                "w": 62,
+                "h": 62
+              },
+              "hold": 4
+            },
+            {
+              "view": {
+                "x": 62,
+                "y": 14,
+                "w": 38,
+                "h": 52
+              },
+              "dur": 7,
+              "hold": 2
+            }
+          ],
           "lines": [
             {
               "style": "narration",
-              "text": "Late. The lamps go out one by one.",
+              "text": "Late. Lev is against the courtyard wall, barely standing. There is blood in his hair.",
+              "draft": true
+            },
+            {
+              "speaker": "miriam",
+              "text": "Lev! What happened to you?",
               "draft": true
             },
             {
               "speaker": "lev",
-              "text": "You came back.",
+              "text": "The doctor's day. He always takes a little from us.",
+              "pause": 1.0,
+              "heavy": true,
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "It doesn't hurt. That's the strange part.",
+              "heavy": true,
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s5p1",
+          "lines": [
+            {
+              "style": "narration",
+              "text": "I help him sit. The lamps go out one by one.",
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "Stay a moment. There is something you need to know.",
               "draft": true
             }
           ]
@@ -966,19 +1072,19 @@
           "lines": [
             {
               "style": "thought",
-              "text": "I have no reason to be afraid of him. I go toward the bell, the way every patient here has gone.",
+              "text": "I left his records closed, as he asked. I have no reason to be afraid of him.",
               "pose": "neutral",
               "draft": true
             },
             {
               "speaker": "lorenz",
-              "text": "There you are. Come closer, Miriam. It will not hurt.",
+              "text": "You kept your word. Come here, Miriam.",
               "pause": 1.2,
               "heavy": true,
               "draft": true
             }
           ],
-          "goto": "scene:e2_harvest"
+          "goto": "scene:e1_embrace"
         },
         {
           "id": "s6p5_knowing",
@@ -988,32 +1094,32 @@
           "lines": [
             {
               "style": "thought",
-              "text": "I read the records. I know what 'discharged' means. I go toward the bell anyway.",
+              "text": "I opened his records. I know what 'discharged' means. I go toward the bell anyway.",
               "pose": "teary",
               "heavy": true,
               "draft": true
             },
             {
               "speaker": "lorenz",
-              "text": "You read them. I can see it in your face. And still you came.",
+              "text": "You opened them. I can see it in your face.",
               "pause": 1.2,
               "heavy": true,
               "draft": true
             },
             {
               "speaker": "lorenz",
-              "text": "No one has ever come to me knowing.",
+              "text": "I asked you for one thing.",
               "heavy": true,
               "draft": true
             }
           ],
-          "goto": "scene:e1_embrace"
+          "goto": "scene:e2_harvest"
         }
       ]
     },
     "e1_embrace": {
       "title": "Ending I - The Embrace",
-      "note": "Truth found (records), went to him anyway. Dialog stops.",
+      "note": "Records left closed; followed the bell. Dialog stops.",
       "music": {
         "track": "ost",
         "fade": 4,
@@ -1053,7 +1159,7 @@
     },
     "e2_harvest": {
       "title": "Ending II - The Harvest",
-      "note": "The easy ending: followed the bell without the truth.",
+      "note": "Opened the records he forbade, then followed the bell.",
       "music": {
         "track": "musicbox",
         "fade": 3
@@ -1383,13 +1489,13 @@
   "endings": {
     "ending1": {
       "title": "ENDING I - THE EMBRACE",
-      "hint": "Read the records in the ward. Then follow the bell anyway.",
-      "cause": "You read the records and went to him anyway. No one had ever come to him knowing, so he held you instead. Over his shoulder, the cellar door stood open."
+      "hint": "Leave his records closed. Then follow the bell.",
+      "cause": "You never opened his records. You kept your word and went to him, and he held you. Over his shoulder, the cellar door stood open."
     },
     "ending2": {
       "title": "ENDING II - THE HARVEST",
-      "hint": "Follow the bell.",
-      "cause": "You followed the bell without knowing what the records hide, like every patient before you. He took what he came for."
+      "hint": "Open the records he told you not to touch. Then follow the bell.",
+      "cause": "You opened the records he told you not to touch, then followed the bell. He saw it in your face the moment you came to him."
     },
     "ending3": {
       "title": "SECRET ENDING - DAWN",
