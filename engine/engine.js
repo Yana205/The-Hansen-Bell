@@ -19,7 +19,9 @@ let busy = false;           // waiting on choices
 
 // ---------------- helpers ----------------
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FONT_HOSTS = ['https://fonts.googleapis.com/', 'https://fonts.bunny.net/'];
+const titleEl = (text) => { const t = el('h1'); t.textContent = text; t.style.fontFamily = fontFamily('title'); return t; };
 const test = (cond) => !cond || Object.entries(cond).every(([k, v]) => !!S.flags[k] === !!v);
 const scene = () => G.scenes[S.scene];
 const panel = () => scene()?.panels[S.panel];
@@ -29,7 +31,7 @@ function playMusic(m) { if (m && 'track' in m) audio.play(m.track, m); }
 
 function loadFonts() {
   for (const f of Object.values(G.fonts || {})) {
-    if (!f.url || document.querySelector(`link[href="${f.url}"]`)) continue;
+    if (!f.url || !FONT_HOSTS.some((h) => f.url.startsWith(h)) || [...document.querySelectorAll('link')].some((l) => l.href === f.url)) continue;
     const l = el('link'); l.rel = 'stylesheet'; l.href = f.url; document.head.append(l);
   }
 }
@@ -179,7 +181,7 @@ function titleScreen() {
   const saved = localStorage.getItem(SAVE_KEY);
   const seen = seenEndings();
   const s = el('div', 'screen');
-  s.innerHTML = `<h1 style="font-family:${fontFamily('title')}">${esc(G.meta.title)}</h1><div class="small">Jerusalem, 1900</div>`;
+  s.append(titleEl(G.meta.title), el('div', 'small', 'Jerusalem, 1900'));
   const begin = el('button', '', 'Begin'); begin.onclick = (e) => { e.stopPropagation(); start(true); };
   s.append(begin);
   if (saved) { const c = el('button', '', 'Continue'); c.onclick = (e) => { e.stopPropagation(); start(false); }; s.append(c); }
@@ -199,7 +201,7 @@ function showEnding(id) {
   if (id) { const seen = new Set(seenEndings()); seen.add(id); localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); }
   localStorage.removeItem(SAVE_KEY);
   const s = el('div', 'screen');
-  s.innerHTML = `<h1 style="font-family:${fontFamily('title')}">${esc(G.endings?.[id]?.title || 'The End')}</h1>`;
+  s.append(titleEl(G.endings?.[id]?.title || 'The End'));
   const b = el('button', '', 'Return'); b.onclick = (e) => { e.stopPropagation(); audio.play(null, { fade: 2 }); titleScreen(); };
   s.append(b); $stage.append(s);
 }
@@ -210,10 +212,10 @@ function showError(msg) { console.error('[hansen]', msg); toast(msg); }
 function renderDev() {
   let d = document.getElementById('dev'); if (!d) { d = el('div'); d.id = 'dev'; document.body.append(d); }
   const opts = Object.entries(G.scenes).flatMap(([sid, sc]) => sc.panels.map((p, i) =>
-    `<option value="${sid}|${i}" ${sid === S.scene && i === S.panel ? 'selected' : ''}>${sid} › ${p.id || i}</option>`)).join('');
+    `<option value="${esc(sid)}|${i}" ${sid === S.scene && i === S.panel ? 'selected' : ''}>${esc(sid)} › ${esc(p.id || i)}</option>`)).join('');
   d.innerHTML = `<b>DEV</b> ${esc(S.scene)} › ${esc(panel()?.id)} · line ${S.line}<br>
     <select id="devjump">${opts}</select><br>
-    ${Object.keys(S.flags).map((k) => `<span class="flag ${S.flags[k] ? 'on' : ''}" data-k="${k}">${k}</span>`).join(' · ')}<br>
+    ${Object.keys(S.flags).map((k) => `<span class="flag ${S.flags[k] ? 'on' : ''}" data-k="${esc(k)}">${esc(k)}</span>`).join(' · ')}<br>
     <span class="small">click flag to toggle · R restart · ←/→ panel</span>`;
   d.querySelector('#devjump').onchange = (e) => { const [sid, i] = e.target.value.split('|'); S.line = 0; enterScene(sid, +i); };
   d.querySelectorAll('.flag').forEach((f) => f.onclick = () => { S.flags[f.dataset.k] = !S.flags[f.dataset.k]; renderDev(); });
