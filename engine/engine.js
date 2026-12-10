@@ -19,6 +19,7 @@ let busy = false;           // waiting on choices / scene hold
 let holdUntil = 0;          // heavy lines block advancing until this time
 let sceneStart = performance.now();   // camera moves run on the scene's clock, so they never reset between panels
 let lastChapter = null;     // chapter cards play when this changes
+let waitUntil = 0;          // a beat's animation is still playing
 const timers = new Set();   // per-panel timers, cleared on every render
 
 // ---------------- helpers ----------------
@@ -137,7 +138,7 @@ let portraitKey = null;
 
 function portraitFor(line) {
   const p = panel();
-  if (!line || p?.cg || p?.black) return null;
+  if (!line || p?.cg || p?.black || p?.burst) return null;
   const isThought = !line.speaker && line.style === 'thought';
   const who = line.portrait ?? line.speaker ?? (isThought ? G.meta.thoughtSpeaker : null);
   const ch = G.characters?.[who];
@@ -311,36 +312,67 @@ function applyFx(frame, cam, fx) {
 // Clickable zones on the plate (secret door, the records on the desk).
 const HS_ICONS = {
   enter: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 28V12a7 7 0 0 1 14 0v16" /><path d="M16 15v8M12.5 19.5 16 23l3.5-3.5" /></svg>',
+  down: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8h7v6h6v6h7" /><path d="M16 23v6M12.5 25.5 16 29l3.5-3.5" /></svg>',
   examine: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="7.5" /><path d="M19.5 19.5 26 26" /></svg>',
 };
+let armed = null;          // touch: first tap shows what a spot is, second tap does it
+let lastPointer = 'mouse'; // the kind of pointer that started the current tap
+addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; }, true);
+
+// Clickable places in the picture. Nothing points at them; every few seconds they catch the light for a moment
+// (`hint` seconds in), hovering reveals the action and its label, and the cursor changes. On touch, tap once to see, tap again to go.
 function addHotspots(plate, p) {
   for (const h of p.hotspots || []) {
     if (!test(h.if)) continue;
     const type = h.type || 'examine';
     const z = el('button', `hotspot type-${type}${h.secret && secretRevealed() ? ' revealed' : ''}`);
-    z.setAttribute('aria-label', h.label || (type === 'enter' ? 'Enter' : 'Look closer'));
+    const label = h.label || (type === 'examine' ? 'Look closer' : 'Go');
+    z.setAttribute('aria-label', label);
     Object.assign(z.style, { left: `${h.x}%`, top: `${h.y}%`, width: `${h.w}%`, height: `${h.h}%` });
+    z.style.setProperty('--shine-every', `${h.every ?? 9}s`);
     const mark = el('span', 'hs-mark', HS_ICONS[type] || HS_ICONS.examine);
-    const lbl = el('span', 'hs-label'); lbl.textContent = h.label || (type === 'enter' ? 'Enter' : 'Look closer');
-    mark.append(lbl); z.append(mark);
-    later(() => z.classList.add('shown'), (h.delay ?? 1.4) * 1000);   // the indicator fades in once the scene has settled
+    const lbl = el('span', 'hs-label'); lbl.textContent = label;
+    mark.append(lbl); z.append(mark, el('span', 'hs-shine'));
+    later(() => z.classList.add('clue'), (h.hint ?? 4) * 1000);
+    z.onpointerenter = () => z.classList.add('found');
     z.onclick = (e) => {
       e.stopPropagation();
       if (busy) return;
+      if (lastPointer !== 'mouse' && armed !== z) { armed?.classList.remove('armed'); armed = z; z.classList.add('armed', 'found'); return; }
+      armed = null;
       busy = true; typing?.finish(); holdUntil = 0; clearText(); setPortrait(null);
       for (const [k, v] of Object.entries(h.set || {})) S.flags[k] = v;
       z.classList.add('chosen');
-      // walk into it: the camera slowly closes on the spot (entering: then the dark takes over)
       const cam = z.closest('.cam'), r = z.getBoundingClientRect(), c = cam.getBoundingClientRect();
-      const secs = h.zoomSecs ?? (type === 'enter' ? 2.8 : 1.4);
+      const secs = h.zoomSecs ?? (type === 'examine' ? 1.4 : 2.8);
       cam.style.transformOrigin = `${((r.left + r.width / 2 - c.left) / c.width * 100).toFixed(1)}% ${((r.top + r.height / 2 - c.top) / c.height * 100).toFixed(1)}%`;
       cam.style.transition = `transform ${secs}s cubic-bezier(.55,0,.35,1)`;
-      cam.style.transform = `scale(${h.zoom ?? (type === 'enter' ? 2.6 : 1.5)})`;
-      if (type === 'enter') { const dk = el('div', 'fx-drain'); dk.style.setProperty('--drain', `${secs * 0.6}s`); cam.parentNode.append(dk); later(() => dk.classList.add('on'), secs * 400); }
+      cam.style.transform = `scale(${h.zoom ?? (type === 'examine' ? 1.5 : 2.6)})`;
+      if (type !== 'examine') { const dk = el('div', 'fx-drain'); dk.style.setProperty('--drain', `${secs * 0.6}s`); cam.parentNode.append(dk); later(() => dk.classList.add('on'), secs * 400); }
       later(() => { busy = false; go(h.goto || null); }, secs * 1000);
     };
     plate.append(z);
   }
+}
+
+// Clicking the picture where nothing is: the places you can go catch the light together.
+function hintHotspots() {
+  $stage.querySelectorAll('.hotspot').forEach((z) => { z.classList.remove('nudge'); void z.offsetWidth; z.classList.add('nudge'); });
+}
+$stage.addEventListener('click', (e) => { if (armed && !e.target.closest('.hotspot')) { armed.classList.remove('armed'); armed = null; } }, true);
+
+// Manga thought panel: speed lines bursting round an inner thought, on black (or white).
+function burstSVG(mode = 'black', seed = 7) {
+  let r = seed; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const lines = [];
+  for (let i = 0; i < 150; i++) {
+    const a = (i / 150) * Math.PI * 2 + rnd() * 0.03, inner = 0.62 + rnd() * 0.18, outer = 1.0 + rnd() * 0.35;
+    const w = 0.5 + rnd() * 1.6, cx = 50, cy = 50, rx = 34, ry = 44;
+    const x1 = cx + Math.cos(a) * rx * inner, y1 = cy + Math.sin(a) * ry * inner, x2 = cx + Math.cos(a) * rx * outer, y2 = cy + Math.sin(a) * ry * outer;
+    const nx = -Math.sin(a) * w * 0.35, ny = Math.cos(a) * w * 0.35;
+    lines.push(`<polygon points="${x1.toFixed(2)},${y1.toFixed(2)} ${(x2 + nx).toFixed(2)},${(y2 + ny).toFixed(2)} ${(x2 - nx).toFixed(2)},${(y2 - ny).toFixed(2)}"/>`);
+  }
+  return `<svg class="burst burst-${mode}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g>${lines.join('')}</g></svg>`;
 }
 
 // ---------------- rendering ----------------
@@ -354,7 +386,7 @@ function render({ fromBlack = false, fadeIn } = {}) {
   const cut = p.cut || p.anim?.in === 'none';
   const dur = fadeIn ?? (fromBlack ? (p.anim?.duration ?? G.meta.sceneFade ?? 0.6) : (p.xfade ?? p.anim?.duration ?? G.meta.xfade ?? 0.6));
   // panels with text keep a dialog band at the bottom, so the box never sits on the art
-  const wrap = el('div', `wrap${p.lines?.length && !p.black ? ' banded' : ''}`);
+  const wrap = el('div', `wrap${p.lines?.length && !p.black && !p.burst ? ' banded' : ''}`);
   const frame = el('div', `frame ${cut ? 'in-none' : `in-${p.anim?.in || 'fade'}`}`);
   frame.style.setProperty('--dur', `${dur}s`);
   const cam = el('div', 'cam'), rig = el('div', 'rig'), plate = el('div', 'plate');
@@ -367,7 +399,10 @@ function render({ fromBlack = false, fadeIn } = {}) {
     rig.style.animationDelay = `${-((performance.now() - sceneStart) / 1000).toFixed(2)}s`;
   }
 
-  if (p.black) {
+  if (p.burst) {
+    plate.classList.add(`burst-bg-${p.burst}`);
+    plate.insertAdjacentHTML('beforeend', burstSVG(p.burst, (S.panel + 3) * 7));
+  } else if (p.black) {
     // hard cut to black / title card background
   } else if (p.cg) {
     const a = el('img', 'cg'); a.src = p.cg; a.alt = ''; a.draggable = false; plate.append(a); placeCG(plate, a, p);
@@ -385,7 +420,7 @@ function render({ fromBlack = false, fadeIn } = {}) {
   if (!$home.isConnected || !$music.isConnected) mountMusic();
   if (cut) olds.forEach((o) => o.remove()); else later(() => olds.forEach((o) => o.remove()), dur * 1000 + 50);
 
-  if (p.cg || p.black) setPortrait(null);
+  if (p.cg || p.black || p.burst) setPortrait(null);
   applyFx(frame, cam, p.fx);
 
   playMusic(p.music);
@@ -395,10 +430,9 @@ function render({ fromBlack = false, fadeIn } = {}) {
   if (p.sfx) audio.sfx(p.sfx);
   if (p.stopMusicAfter != null) later(() => audio.stopNow(), p.stopMusicAfter * 1000);
 
-  if (p.auto) {   // timed beat: plays out, then moves on by itself
-    const here = `${S.scene}|${S.panel}`;
-    later(() => { if (`${S.scene}|${S.panel}` === here) go(p.goto || null); }, p.auto * 1000);
-  }
+  // No timers decide anything: `auto` is how long a beat's animation needs; after that a quiet ▾ invites the next click.
+  waitUntil = p.auto ? Date.now() + p.auto * 1000 : 0;
+  if (p.auto && !p.lines?.length) later(() => { const n = el('div', 'continue-hint', '▾'); wrap.append(n); }, p.auto * 1000);
 
   renderLine();
   if (DEV) renderDev();
@@ -410,10 +444,11 @@ function renderLine() {
   if (!line) return p.auto ? null : showChoices();
   setPortrait(portraitFor(line));
   const style = { ...(G.styles?.[line.style || (line.speaker ? 'dialog' : 'narration')] || {}), ...(p.text || {}), ...(line.css || {}) };
-  const box = el('div', `text pos-${line.position || style.position || 'bottom'} box-${style.box || 'dark'}${style.align === 'center' ? ' align-center' : ''}`);
+  const inBurst = !!p.burst;
+  const box = el('div', inBurst ? `text burst-text on-${p.burst}` : `text pos-${line.position || style.position || 'bottom'} box-${style.box || 'dark'}${style.align === 'center' ? ' align-center' : ''}`);
   box.style.fontFamily = fontFamily(style.font || G.meta.defaultFont);
   box.style.fontSize = `calc(${style.size || 22}px * var(--scale, 1))`;
-  if (style.color) box.style.color = style.color;
+  if (style.color && !inBurst) box.style.color = style.color;
   if (style.italic) box.style.fontStyle = 'italic';
   if (line.speaker) {
     const ch = G.characters?.[line.speaker];
@@ -458,10 +493,11 @@ function advance() {
   if (typing) return typing.finish();                 // first click completes the line
   if (Date.now() < holdUntil) return;                // heavy line still landing
   const p = panel();
-  if (p.auto && !p.lines?.length) return;            // timed beats play out
+  if (Date.now() < waitUntil && !p.lines?.length) return;   // let the beat finish
   if (S.line < (p.lines?.length || 0) - 1) { S.line++; save(); return renderLine(); }
-  if (p.auto) return;                                // last line of a timed beat: wait for it
+  if (Date.now() < waitUntil) return;
   if (p.choices?.length && showChoices()) return;
+  if (p.explore) return hintHotspots();              // the way on is somewhere in the picture: find it
   go(p.goto || null);
 }
 
@@ -510,7 +546,15 @@ function titleScreen() {
   const btns = el('div', 'menu-buttons');
   btns.append(menuButton('Start', () => start(true)));
   if (saved) btns.append(menuButton('Continue', () => start(false), 'secondary'));
-  if (seen.length) btns.append(el('div', 'small', `Endings found: ${seen.length} / ${Object.keys(G.endings || {}).length}`));
+  if (seen.length) {
+    const list = el('div', 'endings-list');
+    for (const [eid, e] of Object.entries(G.endings || {})) {
+      const row = el('div', `ending-row${seen.includes(eid) ? ' got' : ''}`);
+      row.textContent = seen.includes(eid) ? e.title : `???  ·  ${e.hint || ''}`;
+      list.append(row);
+    }
+    btns.append(list);
+  }
   s.append(btns);
   $stage.innerHTML = ''; $stage.append(s); mountMusic();
   // menu music starts with the first touch (browsers block sound before that)
@@ -535,10 +579,13 @@ function showEnding(id) {
   clearTimers(); clearText(); setPortrait(null); audio.setWarp(0, 4);
   if (id) { const seen = new Set(seenEndings()); seen.add(id); localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); }
   localStorage.removeItem(SAVE_KEY);
+  const end = G.endings?.[id] || {};
   const s = el('div', 'screen ending-card');
-  s.append(titleEl(G.endings?.[id]?.title || 'The End'));
-  const b = el('button', '', 'Return');
-  b.onclick = (e) => { e.stopPropagation(); audio.play(null, { fade: 1.5 }); start(true); };   // replay (spec); the secret door now glows
+  s.append(titleEl(end.title || 'The End'));
+  if (end.cause) { const c = el('p', 'ending-cause'); c.textContent = end.cause; s.append(c); }
+  const found = seenEndings().length, total = Object.keys(G.endings || {}).length;
+  s.append(el('div', 'small', `Endings found: ${found} / ${total}`));
+  const b = menuButton('Back to the menu', () => { audio.play(null, { fade: 1.5 }); titleScreen(); }, 'secondary');
   s.append(b); $stage.append(s);
 }
 

@@ -27,7 +27,7 @@ G['audio'] = {
     'drip': {'synth': 'drip', 'volume': 0.45},
 }
 
-G['flags'] = {'heardMusic': False, 'levTrust': False, 'truth': False, 'night': False}
+G['flags'] = {'heardMusic': False, 'levTrust': False, 'truth': False, 'night': False, 'noticedDoor': False, 'wentDown': False}
 
 G['settings'] = {
     'facade': {'name': 'Facade (JESUS HILFE)', 'bg': A + 'bg-facade.jpg', 'stars': A + 'bg-facade-stars.png',
@@ -81,10 +81,13 @@ G['scenes'] = {
     's1_facade': {'title': 'Facade', 'setting': 'facade', 'next': 's2_corridor',
                   'note': 'Stars twinkle; doorway glow breathes. SECRET: the small arched door under the staircase.',
                   'panels': [{'id': 's1p1', 'anim': {'in': 'fade', 'duration': 2.5},
-                              'hotspots': [{'id': 'secret_door', 'type': 'enter', 'x': 35, 'y': 68, 'w': 44, 'h': 16, 'goto': 'scene:x1_cistern', 'secret': True, 'delay': 3, 'zoomSecs': 3.2, 'label': 'Enter the small door'}],
+                              'hotspots': [{'id': 'small_door', 'type': 'examine', 'x': 35, 'y': 68, 'w': 44, 'h': 16, 'goto': 's1p2_door', 'set': {'noticedDoor': True},
+                                            'secret': True, 'hint': 5, 'every': 10, 'zoom': 1.6, 'label': 'The small door under the stairs'}],
                               'lines': [N('DRAFT: Jerusalem, 1900. The road from the city ends at a wall.'),
                                         N('DRAFT: JESUS HILFE. The letters are carved deep, as if someone feared they would wear away.'),
-                                        T('DRAFT: They say no one here is ever discharged. They said it kindly, as if it were a comfort.', pause=1.2, **H)]}]},
+                                        T('DRAFT: They say no one here is ever discharged. They said it kindly, as if it were a comfort.', pause=1.2, **H)]},
+                             {'id': 's1p2_door', 'if': {'noticedDoor': True},
+                              'lines': [T('DRAFT: A little door under the stairs, half sunk into the ground. Locked. But someone keeps its hinges oiled.')], 'goto': '@next'}]},
     's2_corridor': {'title': 'Corridor', 'setting': 'corridor_amber', 'next': 's3_courtyard',
                     'note': 'Lamp flicker + dust drifting down. CHOICE 1.',
                     'panels': [
@@ -134,18 +137,29 @@ G['scenes'] = {
                               {'id': 's5p2_swap', 'setting': 'courtyard_blue', 'set': {'night': True}, 'xfade': 0.8, 'portraitFade': 0.8, 'music': {'track': 'maria', 'fade': 3},
                                'lines': [L('lev', 'DRAFT: Listen to me, Sister.')]},
                               {'id': 's5p3', 'setting': 'courtyard_blue', 'lines': [L('lev', "DRAFT: Don't follow the bell.", pose='warning', pause=1.0, silence=3, **H),
-                                                       L('lev', 'DRAFT: When it rings tonight, stay in your room. Whatever he says.', pose='warning')]},
+                                                       L('lev', "DRAFT: When it rings tonight, don't go toward it. Go down. The cellar stairs, on the left near the end of the corridor.", pose='warning'),
+                                                       L('lev', 'DRAFT: The old cistern runs under the gate. It comes up at the little door under the stairs. I will wait there until dawn.', pose='talk')]},
+                              {'id': 's5p3b_door', 'if': {'noticedDoor': True}, 'setting': 'courtyard_blue',
+                               'lines': [L('miriam', 'DRAFT: The little door at the gate. I saw it this morning.'), L('lev', 'DRAFT: Then you already know the way.', pose='smile')]},
                               {'id': 's5p4_moon', 'if': {'levTrust': True}, 'cg': A + 'cg-lev-moon.jpg',
-                               'lines': [L('lev', "DRAFT: I've heard it ring every year since eighty-seven. I'm the only one still here to hear it.", **H)]}]},
+                               'lines': [L('lev', "DRAFT: I've heard it ring every year since eighty-seven. I'm the only one still here to hear it.", **H),
+                                         L('lev', 'DRAFT: You are the first one who asked about my hands. I would like to see you walk out of here.')]}]},
     's6_bell': {'title': 'The bell', 'setting': 'corridor_blue', 'music': {'track': None, 'fade': 2},
-                'note': 'Bell sound. CHOICE 3; Hesitate adds one Lorenz line, then the same path.',
+                'note': 'THE CHOICE is a place in the picture: the lit doorway at the end (toward the bell) or the cellar stairs on the left (down). Found by hovering; a soft shine every few seconds is the only clue.',
                 'panels': [
                     {'id': 's6p1', 'sfx': 'bell', 'lines': [N('DRAFT: The bell. One strike. Then nothing at all.', pause=2.5, **H),
                                                             T('DRAFT: I should be afraid. I am not, and that frightens me more.')]},
-                    {'id': 's6p2', 'lines': [L('lorenz', 'DRAFT: Miriam. Come to me.')],
-                     'choices': [{'label': 'Go to him', 'goto': 's6p4_branch'}, {'label': 'Hesitate', 'goto': 's6p3_hesitate'}]},
-                    {'id': 's6p3_hesitate', 'lines': [L('lorenz', "DRAFT: You're afraid of me now. Someone has been talking to you.", pause=1.4, **H)]},
-                    {'id': 's6p4_branch', 'branch': [{'if': {'truth': True}, 'goto': 'scene:e2_harvest'}], 'goto': 'scene:e1_embrace'}]},
+                    {'id': 's6p2', 'lines': [L('lorenz', 'DRAFT: Miriam. Come to me.')]},
+                    {'id': 's6p3_choose', 'explore': True,
+                     'hotspots': [{'id': 'bell', 'type': 'enter', 'x': 44, 'y': 35, 'w': 12, 'h': 19, 'goto': 's6p4_toward', 'hint': 3, 'every': 7, 'label': 'Follow the bell'},
+                                  {'id': 'cellar', 'type': 'down', 'x': 33, 'y': 40, 'w': 9, 'h': 20, 'goto': 'scene:x1_cistern', 'set': {'wentDown': True}, 'hint': 4.5, 'every': 7, 'label': 'Go down the cellar stairs'}],
+                     'lines': [T('DRAFT: At the end of the corridor, where the bell still hums, he is waiting. On the left, the cellar stairs go down into the dark.'),
+                               T("DRAFT: Lev said: don't go toward it. Go down.", **H)]},
+                    {'id': 's6p4_toward', 'if': {'truth': False},
+                     'lines': [T("DRAFT: I never opened the records. I have no reason to be afraid of him. I go toward the bell.")], 'goto': 'scene:e1_embrace'},
+                    {'id': 's6p5_knowing', 'if': {'truth': True},
+                     'lines': [T("DRAFT: I read the records. I know what 'discharged' means. I go toward the bell anyway.", **H),
+                               L('lorenz', "DRAFT: You read them. I can see it in your face.", pause=1.2, **H)], 'goto': 'scene:e2_harvest'}]},
     'e1_embrace': {'title': 'Ending I - The Embrace', 'note': 'No truth. Dialog stops.',
                    'music': {'track': 'still_doll', 'fade': 4},
                    'panels': [dict(almost, id='e1p1_almost'),
@@ -164,26 +178,40 @@ G['scenes'] = {
                                'fx': {'type': 'harvest', 'from': 0.62, 'approach': 5, 'close': 2.1, 'ms': 110, 'flash': 160, 'x': 32, 'y': 57, 'drainDelay': 2.4, 'drain': 3},
                                'auto': 11, 'goto': 'end:ending2'}]},
     'x1_cistern': {'title': 'Secret: the cistern', 'setting': 'cistern', 'next': 'x2_dawn',
-                   'note': 'Water shimmer + drip ripple every 8s + drip sound. Music box reveals the truth early.',
+                   'note': 'Reached by going down instead of toward the bell (scene 6). The music box tells the truth.',
                    'panels': [
-                       {'id': 'x1p1', 'lines': [N('DRAFT: Under the stairs, a door that should be locked. Steps down, into the sound of water.'),
+                       {'id': 'x1p1', 'lines': [N('DRAFT: The stairs go down a long way. Then water, and lamps someone has kept lit.'),
                                                 T('DRAFT: Something down here is keeping time.')]},
                        {'id': 'x1p2_box', 'cg': A + 'cg-music-box-closed.jpg', 'lines': [N('DRAFT: A music box on the ledge, under glass. Someone winds it every night.')]},
                        {'id': 'x1p3_open', 'cg': A + 'cg-music-box.jpg', 'xfade': 1.6, 'set': {'truth': True}, 'music': {'track': 'musicbox', 'fade': 2}, 'musicWarp': 1,
                         'fx': {'type': 'push', 'scale': 1.03, 'duration': 8},
-                        'lines': [N('DRAFT: The lid lifts. Inside it, a list of names. Every patient. Every year.', **H),
-                                  T('DRAFT: Discharged. They never left.', pause=1.6, silence=3, **H)]}]},
-    'x2_dawn': {'title': 'Secret: dawn', 'setting': 'courtyard_dawn', 'music': {'track': 'kanon', 'fade': 4}, 'onEnter': {'set': {}},
-                'note': 'First warm light; brightness rises 10% slowly.',
+                        'lines': [N('DRAFT: The lid lifts. Inside it, a list of names. Every patient. Every year. Lev Adler, 1887.', **H),
+                                  T('DRAFT: Discharged. They never left. And Lev has been waiting thirteen years for someone to go down instead.', pause=1.6, silence=3, **H)]},
+                       {'id': 'x1p4', 'music': {'track': None, 'fade': 3},
+                        'lines': [N('DRAFT: The tunnel climbs. A little door, oiled hinges, and grey light under it.')]}]},
+    'x2_dawn': {'title': 'Secret: dawn', 'setting': 'courtyard_dawn', 'music': {'track': 'kanon', 'fade': 4},
+                'note': 'He waited where he said. Thought bursts carry her from relief to choosing him.',
                 'panels': [
                     {'id': 'x2p1', 'lines': [N("DRAFT: Dawn. The first warm light I've seen in this place."),
-                                             L('lev', 'DRAFT: You found the other way out.', pose='smile', enter='up'),
-                                             L('miriam', 'DRAFT: Then come with me.')]},
-                    {'id': 'x2p2_kiss', 'cg': A + 'cg-ending3-kiss.jpg', 'anim': {'in': 'fade', 'duration': 2},
-                     'fx': [{'type': 'push', 'scale': 1.03, 'duration': 10}, 'strands'], 'auto': 8, 'goto': 'end:ending3'}]},
+                                             L('lev', 'DRAFT: You came the other way.', pose='smile', enter='up'),
+                                             L('miriam', 'DRAFT: You told me to. I believed you.')]},
+                    {'id': 'x2p2_burst', 'burst': 'black', 'lines': [T('DRAFT: Thirteen years, and no one ever believed him.', **H)]},
+                    {'id': 'x2p3_hands', 'cg': A + 'cg-lev-hands.jpg', 'xfade': 1.2,
+                     'lines': [N('DRAFT: His bandaged hands are shaking. He does not hide them from me.'),
+                               L('lev', 'DRAFT: If we go now, I am leaving with nothing. Only you.')]},
+                    {'id': 'x2p4_burst', 'burst': 'black', 'lines': [T('DRAFT: Then let that be enough.', pause=0.8, **H)]},
+                    {'id': 'x2p5_kiss', 'cg': A + 'cg-ending3-kiss.jpg', 'anim': {'in': 'fade', 'duration': 2},
+                     'fx': [{'type': 'push', 'scale': 1.03, 'duration': 10}, 'strands'], 'auto': 6, 'goto': 'end:ending3'}]},
 }
 
-G['endings'] = {'ending1': {'title': 'ENDING I - THE EMBRACE'}, 'ending2': {'title': 'ENDING II - THE HARVEST'}, 'ending3': {'title': 'SECRET ENDING - DAWN'}}
+G['endings'] = {
+    'ending1': {'title': 'ENDING I - THE EMBRACE', 'hint': 'Follow the bell, knowing nothing.',
+                'cause': 'You followed the bell without ever reading the records. You trusted him, and he held you. Over his shoulder, the cellar door stood open.'},
+    'ending2': {'title': 'ENDING II - THE HARVEST', 'hint': 'Read the records. Then follow the bell.',
+                'cause': "You read the records in the ward, then followed the bell anyway. He saw that you knew. He could not let you be 'discharged'."},
+    'ending3': {'title': 'SECRET ENDING - DAWN', 'hint': "Listen to Lev. When the bell rings, go down.",
+                'cause': "You believed Lev and went down instead of toward the bell. The cistern told you the truth, and the little door under the stairs let you both out."},
+}
 G['fonts']['menu'] = {'family': "'Cinzel', 'IM Fell English SC', Georgia, serif", 'url': 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap'}
 G['styles']['chapter'] = {'font': 'title', 'size': 40, 'color': '#f1e6c8', 'box': 'none', 'align': 'center'}
 

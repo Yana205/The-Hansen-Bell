@@ -322,7 +322,9 @@
     "heardMusic": false,
     "levTrust": false,
     "truth": false,
-    "night": false
+    "night": false,
+    "noticedDoor": false,
+    "wentDown": false
   },
   "chapters": [
     {
@@ -381,17 +383,21 @@
           },
           "hotspots": [
             {
-              "id": "secret_door",
-              "type": "enter",
+              "id": "small_door",
+              "type": "examine",
               "x": 35,
               "y": 68,
               "w": 44,
               "h": 16,
-              "goto": "scene:x1_cistern",
+              "goto": "s1p2_door",
+              "set": {
+                "noticedDoor": true
+              },
               "secret": true,
-              "delay": 3,
-              "zoomSecs": 3.2,
-              "label": "Enter the small door"
+              "hint": 5,
+              "every": 10,
+              "zoom": 1.6,
+              "label": "The small door under the stairs"
             }
           ],
           "lines": [
@@ -413,6 +419,20 @@
               "draft": true
             }
           ]
+        },
+        {
+          "id": "s1p2_door",
+          "if": {
+            "noticedDoor": true
+          },
+          "lines": [
+            {
+              "style": "thought",
+              "text": "A little door under the stairs, half sunk into the ground. Locked. But someone keeps its hinges oiled.",
+              "draft": true
+            }
+          ],
+          "goto": "@next"
         }
       ]
     },
@@ -771,8 +791,34 @@
             },
             {
               "speaker": "lev",
-              "text": "When it rings tonight, stay in your room. Whatever he says.",
+              "text": "When it rings tonight, don't go toward it. Go down. The cellar stairs, on the left near the end of the corridor.",
               "pose": "warning",
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "The old cistern runs under the gate. It comes up at the little door under the stairs. I will wait there until dawn.",
+              "pose": "talk",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "s5p3b_door",
+          "if": {
+            "noticedDoor": true
+          },
+          "setting": "courtyard_blue",
+          "lines": [
+            {
+              "speaker": "miriam",
+              "text": "The little door at the gate. I saw it this morning.",
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "Then you already know the way.",
+              "pose": "smile",
               "draft": true
             }
           ]
@@ -789,6 +835,11 @@
               "text": "I've heard it ring every year since eighty-seven. I'm the only one still here to hear it.",
               "heavy": true,
               "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "You are the first one who asked about my hands. I would like to see you walk out of here.",
+              "draft": true
             }
           ]
         }
@@ -801,7 +852,7 @@
         "track": null,
         "fade": 2
       },
-      "note": "Bell sound. CHOICE 3; Hesitate adds one Lorenz line, then the same path.",
+      "note": "THE CHOICE is a place in the picture: the lit doorway at the end (toward the bell) or the cellar stairs on the left (down). Found by hovering; a soft shine every few seconds is the only clue.",
       "panels": [
         {
           "id": "s6p1",
@@ -829,41 +880,89 @@
               "text": "Miriam. Come to me.",
               "draft": true
             }
-          ],
-          "choices": [
-            {
-              "label": "Go to him",
-              "goto": "s6p4_branch"
-            },
-            {
-              "label": "Hesitate",
-              "goto": "s6p3_hesitate"
-            }
           ]
         },
         {
-          "id": "s6p3_hesitate",
+          "id": "s6p3_choose",
+          "explore": true,
+          "hotspots": [
+            {
+              "id": "bell",
+              "type": "enter",
+              "x": 44,
+              "y": 35,
+              "w": 12,
+              "h": 19,
+              "goto": "s6p4_toward",
+              "hint": 3,
+              "every": 7,
+              "label": "Follow the bell"
+            },
+            {
+              "id": "cellar",
+              "type": "down",
+              "x": 33,
+              "y": 40,
+              "w": 9,
+              "h": 20,
+              "goto": "scene:x1_cistern",
+              "set": {
+                "wentDown": true
+              },
+              "hint": 4.5,
+              "every": 7,
+              "label": "Go down the cellar stairs"
+            }
+          ],
           "lines": [
             {
-              "speaker": "lorenz",
-              "text": "You're afraid of me now. Someone has been talking to you.",
-              "pause": 1.4,
+              "style": "thought",
+              "text": "At the end of the corridor, where the bell still hums, he is waiting. On the left, the cellar stairs go down into the dark.",
+              "draft": true
+            },
+            {
+              "style": "thought",
+              "text": "Lev said: don't go toward it. Go down.",
               "heavy": true,
               "draft": true
             }
           ]
         },
         {
-          "id": "s6p4_branch",
-          "branch": [
+          "id": "s6p4_toward",
+          "if": {
+            "truth": false
+          },
+          "lines": [
             {
-              "if": {
-                "truth": true
-              },
-              "goto": "scene:e2_harvest"
+              "style": "thought",
+              "text": "I never opened the records. I have no reason to be afraid of him. I go toward the bell.",
+              "draft": true
             }
           ],
           "goto": "scene:e1_embrace"
+        },
+        {
+          "id": "s6p5_knowing",
+          "if": {
+            "truth": true
+          },
+          "lines": [
+            {
+              "style": "thought",
+              "text": "I read the records. I know what 'discharged' means. I go toward the bell anyway.",
+              "heavy": true,
+              "draft": true
+            },
+            {
+              "speaker": "lorenz",
+              "text": "You read them. I can see it in your face.",
+              "pause": 1.2,
+              "heavy": true,
+              "draft": true
+            }
+          ],
+          "goto": "scene:e2_harvest"
         }
       ]
     },
@@ -1025,14 +1124,14 @@
       "title": "Secret: the cistern",
       "setting": "cistern",
       "next": "x2_dawn",
-      "note": "Water shimmer + drip ripple every 8s + drip sound. Music box reveals the truth early.",
+      "note": "Reached by going down instead of toward the bell (scene 6). The music box tells the truth.",
       "panels": [
         {
           "id": "x1p1",
           "lines": [
             {
               "style": "narration",
-              "text": "Under the stairs, a door that should be locked. Steps down, into the sound of water.",
+              "text": "The stairs go down a long way. Then water, and lamps someone has kept lit.",
               "draft": true
             },
             {
@@ -1073,16 +1172,30 @@
           "lines": [
             {
               "style": "narration",
-              "text": "The lid lifts. Inside it, a list of names. Every patient. Every year.",
+              "text": "The lid lifts. Inside it, a list of names. Every patient. Every year. Lev Adler, 1887.",
               "heavy": true,
               "draft": true
             },
             {
               "style": "thought",
-              "text": "Discharged. They never left.",
+              "text": "Discharged. They never left. And Lev has been waiting thirteen years for someone to go down instead.",
               "pause": 1.6,
               "silence": 3,
               "heavy": true,
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "x1p4",
+          "music": {
+            "track": null,
+            "fade": 3
+          },
+          "lines": [
+            {
+              "style": "narration",
+              "text": "The tunnel climbs. A little door, oiled hinges, and grey light under it.",
               "draft": true
             }
           ]
@@ -1096,10 +1209,7 @@
         "track": "kanon",
         "fade": 4
       },
-      "onEnter": {
-        "set": {}
-      },
-      "note": "First warm light; brightness rises 10% slowly.",
+      "note": "He waited where he said. Thought bursts carry her from relief to choosing him.",
       "panels": [
         {
           "id": "x2p1",
@@ -1111,20 +1221,62 @@
             },
             {
               "speaker": "lev",
-              "text": "You found the other way out.",
+              "text": "You came the other way.",
               "pose": "smile",
               "enter": "up",
               "draft": true
             },
             {
               "speaker": "miriam",
-              "text": "Then come with me.",
+              "text": "You told me to. I believed you.",
               "draft": true
             }
           ]
         },
         {
-          "id": "x2p2_kiss",
+          "id": "x2p2_burst",
+          "burst": "black",
+          "lines": [
+            {
+              "style": "thought",
+              "text": "Thirteen years, and no one ever believed him.",
+              "heavy": true,
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "x2p3_hands",
+          "cg": "assets/cg-lev-hands.jpg",
+          "xfade": 1.2,
+          "lines": [
+            {
+              "style": "narration",
+              "text": "His bandaged hands are shaking. He does not hide them from me.",
+              "draft": true
+            },
+            {
+              "speaker": "lev",
+              "text": "If we go now, I am leaving with nothing. Only you.",
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "x2p4_burst",
+          "burst": "black",
+          "lines": [
+            {
+              "style": "thought",
+              "text": "Then let that be enough.",
+              "pause": 0.8,
+              "heavy": true,
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "x2p5_kiss",
           "cg": "assets/cg-ending3-kiss.jpg",
           "anim": {
             "in": "fade",
@@ -1138,7 +1290,7 @@
             },
             "strands"
           ],
-          "auto": 8,
+          "auto": 6,
           "goto": "end:ending3"
         }
       ]
@@ -1146,13 +1298,19 @@
   },
   "endings": {
     "ending1": {
-      "title": "ENDING I - THE EMBRACE"
+      "title": "ENDING I - THE EMBRACE",
+      "hint": "Follow the bell, knowing nothing.",
+      "cause": "You followed the bell without ever reading the records. You trusted him, and he held you. Over his shoulder, the cellar door stood open."
     },
     "ending2": {
-      "title": "ENDING II - THE HARVEST"
+      "title": "ENDING II - THE HARVEST",
+      "hint": "Read the records. Then follow the bell.",
+      "cause": "You read the records in the ward, then followed the bell anyway. He saw that you knew. He could not let you be 'discharged'."
     },
     "ending3": {
-      "title": "SECRET ENDING - DAWN"
+      "title": "SECRET ENDING - DAWN",
+      "hint": "Listen to Lev. When the bell rings, go down.",
+      "cause": "You believed Lev and went down instead of toward the bell. The cistern told you the truth, and the little door under the stairs let you both out."
     }
   }
 }

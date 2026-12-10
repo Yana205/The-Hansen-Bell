@@ -73,23 +73,46 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 .fx-strands path { fill: none; stroke: #111; stroke-width: .8; }
 
 /* ---------- hotspots (point & click) ----------
-   Each spot shows a pulsing marker with its action icon (enter / look), a label, and its own cursor.
-   Touch targets never go below 56px; on touch screens the label is always shown. */
-.hotspot { position: absolute; z-index: 4; padding: 0; margin: 0; border: 0; background: transparent; border-radius: 40% 40% 8% 8%; min-width: 56px; min-height: 56px; translate: 0 0; transition: box-shadow .35s, background .35s; }
-.hotspot.type-enter { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 32 32'%3E%3Cpath d='M9 28V12a7 7 0 0 1 14 0v16' fill='%2316121f' stroke='%23f1cd85' stroke-width='2.4'/%3E%3Cpath d='M16 15v8M12.5 19.5 16 23l3.5-3.5' fill='none' stroke='%23f1cd85' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 17 17, pointer; }
+   Found by looking: no permanent marker. Every few seconds a spot catches the light for a moment (the clue).
+   Hover (or a first tap on touch) reveals its icon, label and glow; the cursor shows the action. Min 56px targets. */
+.hotspot { position: absolute; z-index: 4; padding: 0; margin: 0; border: 0; background: transparent; border-radius: 40% 40% 8% 8%; min-width: 56px; min-height: 56px; overflow: visible; transition: box-shadow .4s, background .4s; }
+.hotspot.type-enter, .hotspot.type-down { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 32 32'%3E%3Cpath d='M9 28V12a7 7 0 0 1 14 0v16' fill='%2316121f' stroke='%23f1cd85' stroke-width='2.4'/%3E%3Cpath d='M16 15v8M12.5 19.5 16 23l3.5-3.5' fill='none' stroke='%23f1cd85' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 17 17, pointer; }
 .hotspot.type-examine { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='7.5' fill='%2316121f' fill-opacity='.6' stroke='%23f1cd85' stroke-width='2.4'/%3E%3Cpath d='M19.5 19.5 26 26' stroke='%23f1cd85' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 14 14, pointer; }
-.hotspot:hover, .hotspot:focus-visible { outline: none; background: radial-gradient(ellipse at 50% 60%, rgba(255,214,150,.18), transparent 70%); box-shadow: inset 0 0 0 1px rgba(241,205,133,.55), 0 0 26px rgba(241,205,133,.25); }
-.hotspot.revealed { box-shadow: 0 0 22px 6px rgba(130,190,255,.5), inset 0 0 30px rgba(130,190,255,.45); }
+.hs-shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; overflow: hidden;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,236,190,.55) 48%, rgba(255,255,255,.75) 50%, rgba(255,236,190,.55) 52%, transparent 70%) no-repeat;
+  background-size: 260% 100%; mix-blend-mode: screen; filter: blur(1px); }
+.hotspot.clue .hs-shine { animation: shine var(--shine-every, 9s) ease-in-out infinite; }
+.hotspot.nudge .hs-shine { animation: shine 2.4s ease-in-out 1; }
+.hotspot.nudge { animation: nudgeGlow 2.4s ease-out 1; }
 .hs-mark { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(38px, calc(46px * var(--scale, 1))); aspect-ratio: 1; border-radius: 50%;
-  display: grid; place-items: center; background: rgba(12,10,18,.72); border: 1.5px solid #c8923f; box-shadow: 0 0 0 0 rgba(241,205,133,.6);
-  opacity: 0; scale: .6; transition: opacity 1.4s ease, scale 1.4s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
-.hotspot.shown .hs-mark { opacity: 1; scale: 1; animation: hsPulse 2.6s ease-out 1.4s infinite; }
+  display: grid; place-items: center; background: rgba(12,10,18,.72); border: 1.5px solid #c8923f;
+  opacity: 0; scale: .7; transition: opacity .45s ease, scale .45s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
 .hs-mark svg { width: 62%; height: 62%; fill: none; stroke: #f1cd85; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.hs-label { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; padding: .2em .7em; font: 600 max(12px, calc(14px * var(--scale, 1)))/1.3 'Cinzel', Georgia, serif; letter-spacing: .08em;
-  color: #f1e2c6; background: rgba(10,8,14,.85); border: 1px solid rgba(200,146,63,.6); opacity: 0; transition: opacity .3s; }
-.hotspot:hover .hs-label, .hotspot:focus-visible .hs-label { opacity: 1; }
-@media (hover: none) { .hotspot.shown .hs-label { opacity: 1; } }
+.hs-label { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; padding: .25em .8em; font: 600 max(13px, calc(15px * var(--scale, 1)))/1.3 'Cinzel', Georgia, serif; letter-spacing: .08em;
+  color: #f1e2c6; background: rgba(10,8,14,.88); border: 1px solid rgba(200,146,63,.6); }
+.hotspot:hover, .hotspot:focus-visible, .hotspot.armed { outline: none; background: radial-gradient(ellipse at 50% 60%, rgba(255,214,150,.2), transparent 70%); box-shadow: inset 0 0 0 1px rgba(241,205,133,.6), 0 0 28px rgba(241,205,133,.28); }
+.hotspot:hover .hs-mark, .hotspot:focus-visible .hs-mark, .hotspot.armed .hs-mark { opacity: 1; scale: 1; animation: hsPulse 2.2s ease-out infinite; }
+.hotspot.armed .hs-label::after { content: '  ·  tap again'; opacity: .65; font-weight: 400; }
+.hotspot.revealed { box-shadow: 0 0 22px 6px rgba(130,190,255,.45), inset 0 0 30px rgba(130,190,255,.4); }
 .hotspot.chosen .hs-mark { animation: none; scale: 1.35; opacity: 0; transition: opacity .9s, scale .9s; }
+.continue-hint { position: absolute; right: 6%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 7; color: rgba(239,226,198,.75); font-size: max(18px, calc(24px * var(--scale, 1))); animation: blink 1.4s infinite; pointer-events: none; }
+
+/* ---------- manga thought burst ---------- */
+.plate.burst-bg-black { background: #000; }
+.plate.burst-bg-white { background: #f4f1ea; }
+.burst { position: absolute; inset: 0; width: 100%; height: 100%; animation: burstIn .9s cubic-bezier(.2,.8,.2,1) both, burstBreath 5s ease-in-out .9s infinite; }
+.burst-black g { fill: #f3efe6; }
+.burst-white g { fill: #0b0b0d; }
+.text.burst-text { left: 22%; right: 22%; top: 50%; translate: 0 -50%; text-align: center; font-style: italic; line-height: 1.45; animation: fade .6s .3s both; }
+.text.burst-text.on-black { color: #f3efe6; text-shadow: 0 0 12px #000; }
+.text.burst-text.on-white { color: #111; }
+.text.burst-text .speaker { display: none; }
+
+/* ---------- ending card ---------- */
+.ending-cause { max-width: 30em; margin: 0 0 6px; font-style: italic; line-height: 1.5; opacity: .85; font-size: max(15px, calc(19px * var(--scale, 1))); animation: fade 1.6s .8s both; }
+.endings-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: max(12px, calc(14px * var(--scale, 1))); letter-spacing: .04em; text-align: center; }
+.ending-row { opacity: .55; }
+.ending-row.got { opacity: .9; color: #f1cd85; }
 
 /* ---------- dialog portraits ---------- */
 /* Bottom-anchored, each in its own half so the center stays clear; only the speaker is shown. */
@@ -160,6 +183,10 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 @keyframes leaf { 0% { transform: translate(0, 0) rotate(0); opacity: 0 } 4% { opacity: .9 } 30% { transform: translate(800%, calc(var(--dy, 300%) * .25)) rotate(calc(var(--spin, 540deg) * .3)) } 65% { transform: translate(1700%, calc(var(--dy, 300%) * .6)) rotate(calc(var(--spin, 540deg) * .7)) } 96% { opacity: .9 } 100% { transform: translate(2700%, var(--dy, 300%)) rotate(var(--spin, 540deg)); opacity: 0 } }
 @keyframes moth { 0%, 100% { transform: translate(0, 0) } 20% { transform: translate(140%, -120%) } 45% { transform: translate(-60%, -220%) } 70% { transform: translate(-160%, 40%) } 85% { transform: translate(60%, 120%) } }
 @keyframes flap { from { transform: scaleX(1) } to { transform: scaleX(.35) } }
+@keyframes shine { 0%, 72% { opacity: 0; background-position: 130% 0 } 76% { opacity: 1 } 92% { opacity: 1; background-position: -30% 0 } 100% { opacity: 0; background-position: -30% 0 } }
+@keyframes nudgeGlow { 0%, 100% { box-shadow: none } 40% { box-shadow: 0 0 30px rgba(241,205,133,.35), inset 0 0 0 1px rgba(241,205,133,.5) } }
+@keyframes burstIn { from { opacity: 0; transform: scale(1.25) } to { opacity: 1; transform: none } }
+@keyframes burstBreath { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.025) } }
 @keyframes hsPulse { 0% { box-shadow: 0 0 0 0 rgba(241,205,133,.65) } 70% { box-shadow: 0 0 0 18px rgba(241,205,133,0) } 100% { box-shadow: 0 0 0 0 rgba(241,205,133,0) } }
 @keyframes chapterIn { from { opacity: 0; letter-spacing: .5em } to { opacity: 1; letter-spacing: .32em } }
 @keyframes chapterOut { from { opacity: 1 } to { opacity: 0 } }
@@ -177,7 +204,7 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 
 /* stillness for players who ask for it */
 @media (prefers-reduced-motion: reduce) {
-  .sky, .stars, .shimmer, .chandelier, .glowspot, .dust i, .leaf, .moth, .moth svg, .hs-mark, .ripple, .amb-flicker, .amb-cold-flicker, .fx-strands svg, .portrait img, .fx-red { animation: none !important; }
+  .sky, .stars, .shimmer, .chandelier, .glowspot, .dust i, .leaf, .moth, .moth svg, .hs-mark, .hs-shine, .burst, .ripple, .amb-flicker, .amb-cold-flicker, .fx-strands svg, .portrait img, .fx-red { animation: none !important; }
   .cam { transition: none !important; }
 }
 
@@ -243,3 +270,4 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 
 .home-btn { right: calc(max(12px, env(safe-area-inset-right)) + max(44px, calc(56px * var(--scale, 1))) + 10px); }
 .home-btn .notes g { fill: var(--note); }
+.text.burst-text { font-size: max(17px, calc(27px * var(--scale, 1))) !important; }
