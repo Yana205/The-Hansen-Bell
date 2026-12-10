@@ -1,9 +1,9 @@
-// Music channel (one track at a time, crossfaded) + one-shot SFX.
-// A library entry is either a file { url, loop, volume } or a synth { synth: 'musicbox'|'bell'|'heartbeat'|'drip' }.
-// Synths are generated in the browser so the game has sound before real recordings exist; give an entry a `url` to replace one.
-// `warp: true` plays the track slightly wrong (detuned, wobbling) — reality breaking.
+// Two channels: `music` (one track, crossfaded) and `layer` (e.g. a heartbeat under the music), plus one-shot SFX.
+// A library entry is a file { url, loop, volume } and/or a synth fallback { synth: 'musicbox'|'bell'|'heartbeat'|'drip' }.
+// Files play through Web Audio so they can be bent: setWarp(0..3) slows, detunes and muffles whatever is playing
+// (the lullaby going wrong). duck(secs) pulls everything to silence for a moment, then lets it back in.
 
-const MELODY = [ // original lullaby, A minor, 3/4. [midi, beats]; 0 = rest
+const MELODY = [ // original synth lullaby (fallback when there is no file), A minor, 3/4. [midi, beats]
   [76, 1], [72, 1], [69, 1], [71, 1], [72, 1], [74, 1], [72, 1], [71, 1], [69, 1], [64, 3],
   [65, 1], [69, 1], [72, 1], [76, 1], [74, 1], [72, 1], [71, 1], [68, 1], [71, 1], [69, 3],
   [72, 1], [76, 1], [79, 1], [77, 1], [76, 1], [74, 1], [72, 2], [71, 1], [69, 3],
@@ -11,67 +11,97 @@ const MELODY = [ // original lullaby, A minor, 3/4. [midi, beats]; 0 = rest
 ];
 const BASS = { 0: 45, 3: 52, 6: 45, 9: 40, 12: 41, 15: 45, 18: 40, 21: 45, 24: 45, 27: 41, 30: 40, 33: 45, 36: 38, 39: 40, 42: 45 };
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+// warp levels: base playback rate, wobble depth, lowpass cutoff
+const WARP = [{ rate: 1, wob: 0, lp: 20000 }, { rate: 0.97, wob: 0.012, lp: 9000 }, { rate: 0.92, wob: 0.03, lp: 3200 }, { rate: 0.84, wob: 0.05, lp: 1300 }];
 
 export class Audio {
-  constructor() { this.lib = {}; this.key = null; this.cur = null; this.files = new Set(); this.muted = localStorage.getItem('hansen-muted') === '1'; }
-
-  setMuted(m) {
-    this.muted = m; localStorage.setItem('hansen-muted', m ? '1' : '0');
-    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05);
-    for (const a of this.files) a.muted = m;
+  constructor() {
+    this.lib = {}; this.ch = { music: { key: null, cur: null }, layer: { key: null, cur: null } };
+    this.muted = localStorage.getItem('hansen-muted') === '1'; this.warp = 0;
   }
   setLibrary(lib) { this.lib = lib || {}; }
 
   unlock() {
     if (!this.ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-      this.ctx = new C(); this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.9; this.master.connect(this.ctx.destination);
+      this.ctx = new C();
+      this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.9;
+      this.duckGain = this.ctx.createGain();
+      this.lp = this.ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000;
+      this.duckGain.connect(this.lp); this.lp.connect(this.master); this.master.connect(this.ctx.destination);
+      const pending = this.pending; this.pending = null;
+      if (pending) for (const [ch, key, o] of pending) this.play(key, o, ch);   // tracks asked for before the first tap
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
 
-  // ---------- music ----------
-  play(key, { fade = 1.5, volume } = {}) {
-    if (key === this.key && this.cur) { if (volume != null) this.cur.setVolume(volume, fade); return; }
-    this.cur?.stop(fade);
-    this.key = key; this.cur = null;
+  setMuted(m) {
+    this.muted = m; localStorage.setItem('hansen-muted', m ? '1' : '0');
+    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05);
+  }
+
+  // ---------- channels ----------
+  play(key, { fade = 1.5, volume } = {}, channel = 'music') {
+    const ch = this.ch[channel];
+    if (!this.ctx) { (this.pending ||= []).push([channel, key, { fade, volume }]); ch.key = key; return; }
+    if (key === ch.key && ch.cur) { if (volume != null) ch.cur.setVolume(volume, fade); return; }
+    ch.cur?.stop(fade);
+    ch.key = key; ch.cur = null;
     const t = key && this.lib[key];
     if (!t) return;
     const vol = volume ?? t.volume ?? 0.6;
-    if (t.url) this.cur = this.fileTrack(t, vol, fade);
-    else if (t.synth && this.ctx) this.cur = this.synthTrack(t, vol, fade);
+    if (t.url) ch.cur = this.fileTrack(t, vol, fade);
+    else if (t.synth) ch.cur = this.synthTrack(t, vol, fade);
+    if (t.warp != null) this.setWarp(t.warp);
   }
 
-  stopNow() { this.cur?.stop(0); this.cur = null; this.key = null; }   // cut mid-beat
+  stopNow() { for (const c of Object.values(this.ch)) { c.cur?.stop(0); c.cur = null; c.key = null; } }   // cut mid-beat
+
+  setWarp(level, secs = 2.5) {
+    this.warp = Math.max(0, Math.min(3, level | 0));
+    if (!this.ctx) return;
+    this.lp.frequency.setTargetAtTime(WARP[this.warp].lp, this.ctx.currentTime, secs / 3);
+  }
+
+  duck(holdSecs = 2, fadeSecs = 0.8) {   // a moment of silence, then the sound comes back
+    if (!this.ctx) return;
+    const g = this.duckGain.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(0, now + fadeSecs);
+    g.setValueAtTime(0, now + fadeSecs + holdSecs);
+    g.linearRampToValueAtTime(1, now + fadeSecs + holdSecs + 1.6);
+  }
+
+  out(vol, fade) {
+    const g = this.ctx.createGain(); const now = this.ctx.currentTime;
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(vol, now + Math.max(0.01, fade));
+    g.connect(this.duckGain); return g;
+  }
 
   fileTrack(t, vol, fade) {
-    const a = new window.Audio(t.url); a.loop = t.loop !== false; a.volume = 0; a.preservesPitch = false; a.muted = this.muted; this.files.add(a);
-    a.play().catch(() => {});
-    const ramp = (to, secs, done) => {
-      const from = a.volume, t0 = performance.now(), ms = Math.max(1, secs * 1000);
-      const step = (now) => { const k = Math.min(1, (now - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); k < 1 ? requestAnimationFrame(step) : done?.(); };
-      requestAnimationFrame(step);
-    };
-    ramp(vol, fade);
-    let wob; if (t.warp) { let ph = 0; wob = setInterval(() => { ph += 0.13; a.playbackRate = 0.94 + Math.sin(ph) * 0.035; }, 120); }
-    const end = () => { a.pause(); this.files.delete(a); };
-    return { setVolume: (v, f) => ramp(v, f), stop: (f) => { clearInterval(wob); if (!f) return end(); ramp(0, f, end); } };
+    const a = new window.Audio(t.url); a.loop = t.loop !== false; a.preservesPitch = false; a.crossOrigin = 'anonymous';
+    const src = this.ctx.createMediaElementSource(a), g = this.out(vol, fade);
+    src.connect(g); a.play().catch(() => {});
+    let ph = 0;
+    const wob = setInterval(() => {   // the lullaby slowly going wrong
+      const w = WARP[this.warp]; ph += 0.11;
+      a.playbackRate = w.rate + Math.sin(ph) * w.wob + (this.warp >= 2 && Math.random() < 0.05 ? -w.wob * 2 : 0);
+    }, 110);
+    return this.handle(g, () => { clearInterval(wob); a.pause(); src.disconnect(); });
   }
 
   synthTrack(t, vol, fade) {
-    const ctx = this.ctx, out = ctx.createGain();
-    out.gain.setValueAtTime(0, ctx.currentTime); out.gain.linearRampToValueAtTime(vol, ctx.currentTime + Math.max(0.01, fade));
-    out.connect(this.master);
+    const ctx = this.ctx, out = this.out(vol, fade);
     let next = ctx.currentTime + 0.1, i = 0, beat = 0, alive = true;
     const loop = t.loop !== false;
     const schedule = () => {
       if (!alive) return;
       while (next < ctx.currentTime + 0.3) {
         if (t.synth === 'musicbox') {
-          const spb = 60 / (t.bpm ?? 76) * (t.warp ? 1 + Math.sin(beat * 0.7) * 0.06 : 1);
+          const w = WARP[this.warp], spb = 60 / (t.bpm ?? 76) / w.rate * (1 + Math.sin(beat * 0.7) * w.wob * 2);
           if (i >= MELODY.length) { if (!loop) return; i = 0; beat = 0; }
           const [m, len] = MELODY[i];
-          const detune = t.warp ? (Math.sin(beat * 1.3) * 28 + (Math.random() - 0.5) * 30) : 0;
+          const detune = this.warp ? Math.sin(beat * 1.3) * 12 * this.warp + (Math.random() - 0.5) * 14 * this.warp : 0;
           if (m) pluck(ctx, out, hz(m), next, 1.6, 0.32, detune);
           if (BASS[beat] != null) pluck(ctx, out, hz(BASS[beat]), next, 2.4, 0.16, detune);
           next += len * spb; beat += len; i++;
@@ -83,32 +113,37 @@ export class Audio {
       }
     };
     schedule(); const timer = setInterval(schedule, 60);
+    return this.handle(out, () => { alive = false; clearInterval(timer); });
+  }
+
+  handle(g, end) {
     return {
-      setVolume: (v, f) => out.gain.linearRampToValueAtTime(v, ctx.currentTime + Math.max(0.01, f)),
+      setVolume: (v, f) => { const now = this.ctx.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(v, now + Math.max(0.01, f)); },
       stop: (f) => {
-        alive = false; clearInterval(timer);
-        const now = ctx.currentTime; out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(out.gain.value, now);
-        out.gain.linearRampToValueAtTime(0, now + Math.max(0.005, f)); setTimeout(() => out.disconnect(), (f + 0.1) * 1000 + 3000);
+        const now = this.ctx.currentTime; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now);
+        g.gain.linearRampToValueAtTime(0, now + Math.max(0.005, f));
+        setTimeout(() => { end(); g.disconnect(); }, Math.max(0.005, f) * 1000 + 60);
       },
     };
   }
 
   // ---------- one-shots ----------
   sfx(key) {
-    const t = this.lib[key]; if (!t) return;
-    if (t.url) { if (this.muted) return; const a = new window.Audio(t.url); a.volume = t.volume ?? 1; a.play().catch(() => {}); return; }
-    if (!this.ctx) return;
-    const out = this.ctx.createGain(); out.gain.value = t.volume ?? 1; out.connect(this.master);
+    const t = this.lib[key]; if (!t || !this.ctx) return;
+    const out = this.ctx.createGain(); out.gain.value = t.volume ?? 1; out.connect(this.master);   // SFX are not ducked
+    if (t.url) {
+      const a = new window.Audio(t.url); const s = this.ctx.createMediaElementSource(a); s.connect(out); a.play().catch(() => {});
+      a.onended = () => out.disconnect(); return;
+    }
     const now = this.ctx.currentTime + 0.02;
     if (t.synth === 'bell') bell(this.ctx, out, now);
     else if (t.synth === 'drip') drip(this.ctx, out, now);
-    else if (t.synth === 'musicbox') MELODY.slice(0, 4).reduce((tt, [m, l]) => (pluck(this.ctx, out, hz(m), tt, 1.4, 0.3), tt + l * 0.8), now);
     setTimeout(() => out.disconnect(), 9000);
   }
 }
 
-// ---------- instruments ----------
-function pluck(ctx, out, f, t, decay, amp, detune = 0) {   // music-box tine: bright attack, ringing partials
+// ---------- instruments (synth fallbacks) ----------
+function pluck(ctx, out, f, t, decay, amp, detune = 0) {
   const g = ctx.createGain(); g.connect(out);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + decay);
   for (const [mult, a] of [[1, 1], [2.0, 0.28], [3.01, 0.12], [5.4, 0.05]]) {
@@ -119,10 +154,9 @@ function pluck(ctx, out, f, t, decay, amp, detune = 0) {   // music-box tine: br
 }
 
 function bell(ctx, out, t) {   // one deep strike, long inharmonic decay
-  const base = 98;
   for (const [mult, a, d] of [[0.5, 0.5, 9], [1, 0.9, 8], [2.0, 0.45, 6], [2.4, 0.35, 5], [3.0, 0.25, 4], [4.2, 0.18, 3], [5.4, 0.12, 2.5]]) {
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.value = base * mult * (1 + (Math.random() - 0.5) * 0.004);
+    o.frequency.value = 98 * mult * (1 + (Math.random() - 0.5) * 0.004);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * 0.5, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0005, t + d);
     o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.1);
   }

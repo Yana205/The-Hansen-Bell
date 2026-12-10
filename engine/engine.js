@@ -18,6 +18,7 @@ let typing = null;          // active typewriter
 let busy = false;           // waiting on choices / scene hold
 let holdUntil = 0;          // heavy lines block advancing until this time
 let sceneStart = performance.now();   // camera moves run on the scene's clock, so they never reset between panels
+let lastChapter = null;     // chapter cards play when this changes
 const timers = new Set();   // per-panel timers, cleared on every render
 
 // ---------------- helpers ----------------
@@ -55,22 +56,40 @@ function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }
 function seenEndings() { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); }
 
 // Between scenes: everything goes black and holds (meta.sceneHold seconds) before the next background fades in.
-function enterScene(id, panelRef = 0, { hold = true } = {}) {
+function enterScene(id, panelRef = 0, { hold = true, card = true } = {}) {
   if (!G.scenes[id]) return showError(`Unknown scene "${id}"`);
-  const go_ = () => {
+  const chap = chapterOf(id);
+  const go_ = (opts = { fromBlack: true }) => {
+    lastChapter = chap?.id ?? lastChapter;
     S.scene = id; S.line = 0; sceneStart = performance.now();
     const sc = scene();
     for (const [k, v] of Object.entries(sc.onEnter?.set || {})) S.flags[k] = v;
     playMusic(sc.music);
     S.panel = typeof panelRef === 'string' ? Math.max(0, sc.panels.findIndex((p) => p.id === panelRef)) : panelRef;
     busy = false;
-    settle({ fromBlack: true });
+    settle(opts);
   };
+  if (card && chap?.card && chap.id !== lastChapter) return chapterTransition(chap.card, () => go_({ fromBlack: true, fadeIn: G.meta.chapterFadeIn ?? 1.8 }));
   const secs = G.meta.sceneHold ?? 1;
   if (!hold || !secs || !$stage.querySelector('.wrap')) return go_();
   clearTimers(); busy = true; clearText(); setPortrait(null);
   const black = el('div', 'wrap black-hold'); $stage.insertBefore(black, $portrait.isConnected ? $portrait : null);
   later(() => { $stage.querySelectorAll('.wrap:not(.black-hold)').forEach((w) => w.remove()); go_(); }, (secs + 0.4) * 1000);
+}
+
+// Chapter change: black out slowly, the chapter title fades in and out of the dark, then the next scene fades up.
+function chapterTransition(text, then) {
+  clearTimers(); busy = true; clearText(); setPortrait(null);
+  const out = G.meta.chapterFadeOut ?? 1.4, hold = G.meta.chapterHold ?? 1.8;
+  const black = el('div', 'wrap black-hold slow'); black.style.setProperty('--dur', `${out}s`);
+  $stage.insertBefore(black, $portrait.isConnected ? $portrait : null);
+  later(() => {
+    $stage.querySelectorAll('.wrap:not(.black-hold)').forEach((w) => w.remove());
+    const c = el('div', 'chapter-card'); c.textContent = text; c.style.fontFamily = fontFamily('menu');
+    black.append(c);
+    later(() => c.classList.add('out'), (1.2 + hold) * 1000);
+    later(() => { black.remove(); then(); }, (1.2 + hold + 1.1) * 1000);
+  }, (out + 0.5) * 1000);
 }
 
 // Skip panels whose `if` fails and resolve branch panels, then render.
@@ -188,7 +207,27 @@ function bgLayers(plate, st, p) {
     }
     plate.append(d);
   }
-  if (st.leaf) plate.append(el('div', 'leaf', '<svg viewBox="0 0 20 12"><path d="M1 6 C 6 0, 14 0, 19 6 C 14 12, 6 12, 1 6 Z M1 6 L 19 6" /></svg>'));
+  const LEAF = ['<svg viewBox="0 0 20 12"><path d="M1 6 C 6 0, 14 0, 19 6 C 14 12, 6 12, 1 6 Z M1 6 L 19 6" /></svg>',
+    '<svg viewBox="0 0 20 14"><path d="M2 7 C 5 1, 12 0, 18 3 C 16 9, 9 14, 2 7 Z M2 7 L 15 4" /></svg>',
+    '<svg viewBox="0 0 16 16"><path d="M8 1 L10 6 L15 7 L10 9 L8 15 L6 9 L1 7 L6 6 Z" /></svg>'];
+  const fl = st.flyers || (st.leaf ? { leaves: 1 } : null);
+  if (fl) {
+    const box = el('div', 'flyers');
+    for (let i = 0; i < (fl.leaves ?? 0); i++) {           // leaves crossing on the wind, each on its own path and time
+      const l = el('div', `leaf${fl.tone ? ` tone-${fl.tone}` : ''}`, LEAF[i % LEAF.length]);
+      const dur = 16 + Math.random() * 14;
+      l.style.top = `${6 + Math.random() * 55}%`; l.style.width = `${2.4 + Math.random() * 2.4}%`;
+      l.style.animationDuration = `${dur}s`; l.style.animationDelay = `${-Math.random() * dur}s`;
+      l.style.setProperty('--dy', `${180 + Math.random() * 380}%`); l.style.setProperty('--spin', `${300 + Math.random() * 500}deg`);
+      box.append(l);
+    }
+    for (const m of fl.moths || []) {                       // moths fluttering around a lit window
+      const e = el('div', 'moth', '<svg viewBox="0 0 20 12"><path d="M10 6 C 6 0, 0 1, 2 6 C 0 11, 6 12, 10 6 C 14 12, 20 11, 18 6 C 20 1, 14 0, 10 6 Z" /></svg>');
+      e.style.left = `${m.x}%`; e.style.top = `${m.y}%`; e.style.animationDuration = `${5 + Math.random() * 4}s`; e.style.animationDelay = `${-Math.random() * 5}s`;
+      box.append(e);
+    }
+    plate.append(box);
+  }
   if (st.ripple) {                                 // drip ripple every N seconds (+ drip sound)
     const r = st.ripple, rip = el('div', 'ripple');
     rip.style.left = `${r.x}%`; rip.style.top = `${r.y}%`; rip.style.setProperty('--every', `${r.every ?? 8}s`);
@@ -199,13 +238,16 @@ function bgLayers(plate, st, p) {
 }
 
 // Place a CG on the plate. view = {x,y,w,h} in % of the image: that rect fills the plate (page scroll beats).
+// views = [{view, dur, hold, warp, layer}]: a slow camera scroll across one page (e.g. hold -> her face -> his face -> zoom out).
 function placeCG(plate, img, p) {
-  if (!p.view) { img.style.inset = '0'; img.style.width = img.style.height = '100%'; img.style.objectFit = p.fit || 'cover'; return; }
+  const views = p.views || (p.view ? [{ view: p.view }] : null);
+  if (!views) { img.style.inset = '0'; img.style.width = img.style.height = '100%'; img.style.objectFit = p.fit || 'cover'; return; }
+  let cur = views[0].view;
   const fit = () => {
     const fw = plate.clientWidth, fh = plate.clientHeight, iw = img.naturalWidth, ih = img.naturalHeight;
     if (!fw || !iw) return;
-    const v = p.view, vw = iw * v.w / 100, vh = ih * v.h / 100;
-    const s = Math.max(fw / vw, fh / vh);
+    const v = cur, vw = iw * v.w / 100, vh = ih * v.h / 100;
+    const s = v.fit === 'contain' ? Math.min(fw / vw, fh / vh) : Math.max(fw / vw, fh / vh);
     img.style.width = `${iw * s}px`; img.style.height = `${ih * s}px`;
     img.style.left = `${(fw - vw * s) / 2 - iw * v.x / 100 * s}px`;
     img.style.top = `${(fh - vh * s) / 2 - ih * v.y / 100 * s}px`;
@@ -213,6 +255,16 @@ function placeCG(plate, img, p) {
   img.addEventListener('load', fit);
   requestAnimationFrame(fit);
   addEventListener('resize', fit);
+  let t = (views[0].hold ?? 0);
+  const step = (v) => () => {
+    img.style.transition = ['left', 'top', 'width', 'height'].map((k) => `${k} ${v.dur ?? 3}s cubic-bezier(.45,0,.3,1)`).join(',');
+    cur = v.view; fit();
+    if (v.warp != null) audio.setWarp(v.warp, v.dur ?? 3);
+    if (v.layer) audio.play(v.layer.track, v.layer, 'layer');
+  };
+  if (views[0].warp != null) audio.setWarp(views[0].warp);
+  if (views[0].layer) audio.play(views[0].layer.track, views[0].layer, 'layer');
+  for (const v of views.slice(1)) { later(step(v), t * 1000); t += (v.dur ?? 3) + (v.hold ?? 0); }
 }
 
 // Panel animation. Strings or {type,...}; an array combines them.
@@ -229,16 +281,26 @@ function applyFx(frame, cam, fx) {
   } else if (f.type === 'nudge') {                  // fingers tighten: a tiny involuntary scale
     at(() => { cam.classList.add('fx-nudge'); });
   } else if (f.type === 'punch' || f.type === 'harvest') {
-    cam.style.setProperty('--punch', f.scale ?? 1.15);
-    cam.style.setProperty('--punch-ms', `${f.ms ?? 100}ms`);
-    cam.classList.add('fx-punch');
-    const flash = el('div', 'fx-flash'); flash.style.setProperty('--flash-ms', `${f.flash ?? 150}ms`); frame.append(flash);
-    if (f.type === 'harvest') {                     // the only red in the game, then it drains to black
-      const red = el('div', 'fx-red'); red.style.left = `${f.x ?? 50}%`; red.style.top = `${f.y ?? 50}%`;
-      cam.querySelector('.plate').append(red);
-      const drain = el('div', 'fx-drain'); drain.style.setProperty('--drain', `${f.drain ?? 3}s`); frame.append(drain);
-      later(() => drain.classList.add('on'), (f.drainDelay ?? 2) * 1000);
-    }
+    const approach = f.approach ?? 0;               // harvest: seen from afar first, the camera creeps in
+    const slam = () => {
+      cam.style.transition = `transform ${f.ms ?? 100}ms cubic-bezier(.2,1.4,.4,1)`;
+      cam.style.transformOrigin = `${f.x ?? 50}% ${f.y ?? 50}%`;
+      cam.style.transform = `scale(${f.close ?? f.scale ?? 1.15})`;
+      const flash = el('div', 'fx-flash'); flash.style.setProperty('--flash-ms', `${f.flash ?? 150}ms`); frame.append(flash);
+      if (f.type === 'harvest') {                   // the only red in the game, then it drains to black
+        const red = el('div', 'fx-red'); red.style.left = `${f.x ?? 50}%`; red.style.top = `${f.y ?? 50}%`;
+        cam.querySelector('.plate').append(red);
+        const drain = el('div', 'fx-drain'); drain.style.setProperty('--drain', `${f.drain ?? 3}s`); frame.append(drain);
+        later(() => drain.classList.add('on'), (f.drainDelay ?? 2) * 1000);
+      }
+    };
+    if (approach) {
+      cam.style.transformOrigin = '50% 50%'; cam.style.transform = `scale(${f.from ?? 0.7})`;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        cam.style.transition = `transform ${approach}s cubic-bezier(.5,0,.4,1)`; cam.style.transform = 'scale(1)';
+      }));
+      later(slam, approach * 1000);
+    } else slam();
   } else if (f.type === 'strands') {
     const s = el('div', 'fx-strands');
     s.innerHTML = [0, 1, 2, 3].map((i) => `<svg viewBox="0 0 40 200" style="left:${18 + i * 19}%;animation-delay:${-i * 2.3}s"><path d="M20 0 C 5 50, 35 100, 18 200" /></svg>`).join('');
@@ -247,18 +309,35 @@ function applyFx(frame, cam, fx) {
 }
 
 // Clickable zones on the plate (secret door, the records on the desk).
+const HS_ICONS = {
+  enter: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 28V12a7 7 0 0 1 14 0v16" /><path d="M16 15v8M12.5 19.5 16 23l3.5-3.5" /></svg>',
+  examine: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="7.5" /><path d="M19.5 19.5 26 26" /></svg>',
+};
 function addHotspots(plate, p) {
   for (const h of p.hotspots || []) {
     if (!test(h.if)) continue;
-    const z = el('button', `hotspot hint-${h.hint || 'none'}${h.secret && secretRevealed() ? ' revealed' : ''}`);
-    z.setAttribute('aria-label', h.label || 'Look closer');
+    const type = h.type || 'examine';
+    const z = el('button', `hotspot type-${type}${h.secret && secretRevealed() ? ' revealed' : ''}`);
+    z.setAttribute('aria-label', h.label || (type === 'enter' ? 'Enter' : 'Look closer'));
     Object.assign(z.style, { left: `${h.x}%`, top: `${h.y}%`, width: `${h.w}%`, height: `${h.h}%` });
+    const mark = el('span', 'hs-mark', HS_ICONS[type] || HS_ICONS.examine);
+    const lbl = el('span', 'hs-label'); lbl.textContent = h.label || (type === 'enter' ? 'Enter' : 'Look closer');
+    mark.append(lbl); z.append(mark);
+    later(() => z.classList.add('shown'), (h.delay ?? 1.4) * 1000);   // the indicator fades in once the scene has settled
     z.onclick = (e) => {
       e.stopPropagation();
       if (busy) return;
+      busy = true; typing?.finish(); holdUntil = 0; clearText(); setPortrait(null);
       for (const [k, v] of Object.entries(h.set || {})) S.flags[k] = v;
-      typing?.finish(); holdUntil = 0;
-      go(h.goto || null);
+      z.classList.add('chosen');
+      // walk into it: the camera slowly closes on the spot (entering: then the dark takes over)
+      const cam = z.closest('.cam'), r = z.getBoundingClientRect(), c = cam.getBoundingClientRect();
+      const secs = h.zoomSecs ?? (type === 'enter' ? 2.8 : 1.4);
+      cam.style.transformOrigin = `${((r.left + r.width / 2 - c.left) / c.width * 100).toFixed(1)}% ${((r.top + r.height / 2 - c.top) / c.height * 100).toFixed(1)}%`;
+      cam.style.transition = `transform ${secs}s cubic-bezier(.55,0,.35,1)`;
+      cam.style.transform = `scale(${h.zoom ?? (type === 'enter' ? 2.6 : 1.5)})`;
+      if (type === 'enter') { const dk = el('div', 'fx-drain'); dk.style.setProperty('--drain', `${secs * 0.6}s`); cam.parentNode.append(dk); later(() => dk.classList.add('on'), secs * 400); }
+      later(() => { busy = false; go(h.goto || null); }, secs * 1000);
     };
     plate.append(z);
   }
@@ -267,14 +346,15 @@ function addHotspots(plate, p) {
 // ---------------- rendering ----------------
 function clearText() { $stage.querySelectorAll('.text, .choices').forEach((n) => n.remove()); }
 
-function render({ fromBlack = false } = {}) {
+function render({ fromBlack = false, fadeIn } = {}) {
   const p = panel(), st = settingFor(p);
   busy = false; clearTimers(); clearText();
   for (const [k, v] of Object.entries(p.set || {})) S.flags[k] = v;   // flags set on arrival (e.g. the palette swap)
 
   const cut = p.cut || p.anim?.in === 'none';
-  const dur = fromBlack ? (p.anim?.duration ?? G.meta.sceneFade ?? 0.6) : (p.xfade ?? p.anim?.duration ?? G.meta.xfade ?? 0.6);
-  const wrap = el('div', 'wrap');
+  const dur = fadeIn ?? (fromBlack ? (p.anim?.duration ?? G.meta.sceneFade ?? 0.6) : (p.xfade ?? p.anim?.duration ?? G.meta.xfade ?? 0.6));
+  // panels with text keep a dialog band at the bottom, so the box never sits on the art
+  const wrap = el('div', `wrap${p.lines?.length && !p.black ? ' banded' : ''}`);
   const frame = el('div', `frame ${cut ? 'in-none' : `in-${p.anim?.in || 'fade'}`}`);
   frame.style.setProperty('--dur', `${dur}s`);
   const cam = el('div', 'cam'), rig = el('div', 'rig'), plate = el('div', 'plate');
@@ -302,12 +382,16 @@ function render({ fromBlack = false } = {}) {
   const olds = [...$stage.querySelectorAll('.wrap')];
   $stage.insertBefore(wrap, $portrait.isConnected ? $portrait : null);
   if (!$portrait.isConnected) $stage.append($portrait);
+  if (!$home.isConnected || !$music.isConnected) mountMusic();
   if (cut) olds.forEach((o) => o.remove()); else later(() => olds.forEach((o) => o.remove()), dur * 1000 + 50);
 
   if (p.cg || p.black) setPortrait(null);
   applyFx(frame, cam, p.fx);
 
   playMusic(p.music);
+  if (p.layer && 'track' in p.layer) audio.play(p.layer.track, p.layer, 'layer');
+  if (p.musicWarp != null) audio.setWarp(p.musicWarp);
+  if (p.silence) audio.duck(p.silence);
   if (p.sfx) audio.sfx(p.sfx);
   if (p.stopMusicAfter != null) later(() => audio.stopNow(), p.stopMusicAfter * 1000);
 
@@ -338,9 +422,12 @@ function renderLine() {
   const body = el('span'); box.append(body);
   $stage.append(box);
   if (line.sfx) audio.sfx(line.sfx);
-  type(body, line.text || '', line.speed ?? G.meta.textSpeed ?? 25, box, () => {
+  if (line.silence) audio.duck(line.silence);                 // the music falls away for a moment
+  const go_ = () => type(body, line.text || '', line.speed ?? G.meta.textSpeed ?? 25, box, () => {
     if (line.heavy) holdUntil = Date.now() + (G.meta.heavyHold ?? 1.5) * 1000;   // let it land
   });
+  if (line.pause) { typing = { finish: () => {}, timer: null }; const me = line; later(() => { if (panel()?.lines?.[S.line] === me) { typing = null; go_(); } }, line.pause * 1000); }
+  else go_();
 }
 
 function type(node, text, cps, box, done) {
@@ -404,7 +491,12 @@ $music.onclick = (e) => {
   e.stopPropagation(); audio.unlock(); audio.setMuted(!audio.muted); syncMusic();
   if (!audio.muted && $stage.querySelector('.screen.menu')) audio.play(G.meta.menuMusic, { fade: 2 });
 };
-const mountMusic = () => { syncMusic(); $stage.append($music); };
+// Home: back to the main menu (progress is kept, so Continue picks it up; Start begins again).
+const $home = el('button', 'music-btn home-btn');
+$home.innerHTML = `${FRAME_SVG(64, 64, 12)}<svg class="notes" viewBox="0 0 64 64" aria-hidden="true"><g><path d="M32 13 L10 31 h6 v19 h12 V38 h8 v12 h12 V31 h6 Z"/></g></svg>`;
+$home.setAttribute('aria-label', 'Main menu');
+$home.onclick = (e) => { e.stopPropagation(); audio.stopNow(); audio.setWarp(0, 0.1); titleScreen(); };
+const mountMusic = () => { syncMusic(); $stage.append($music); if (!$stage.querySelector('.screen.menu')) $stage.append($home); else $home.remove(); };
 
 function titleScreen() {
   clearTimers(); setPortrait(null);
@@ -430,15 +522,17 @@ function start(fresh) {
   audio.unlock();
   audio.play(null, { fade: 1.2 });          // menu music out; scenes bring their own
   $stage.innerHTML = ''; mountMusic();
-  if (fresh || !localStorage.getItem(SAVE_KEY)) { S = freshState(); return enterScene(S.scene, 0, { hold: false }); }
+  audio.setWarp(0, 0.1);
+  if (fresh || !localStorage.getItem(SAVE_KEY)) { S = freshState(); lastChapter = null; return enterScene(S.scene, 0, { hold: false }); }
   S = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (!G.scenes[S.scene]) S = freshState();
+  lastChapter = chapterOf(S.scene)?.id ?? null;
   playMusic(scene().music);
   settle({ fromBlack: true });
 }
 
 function showEnding(id) {
-  clearTimers(); clearText(); setPortrait(null);
+  clearTimers(); clearText(); setPortrait(null); audio.setWarp(0, 4);
   if (id) { const seen = new Set(seenEndings()); seen.add(id); localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); }
   localStorage.removeItem(SAVE_KEY);
   const s = el('div', 'screen ending-card');
@@ -459,7 +553,7 @@ function renderDev() {
     <select id="devjump">${opts}</select><br>
     ${Object.keys(S.flags).map((k) => `<span class="flag ${S.flags[k] ? 'on' : ''}" data-k="${esc(k)}">${esc(k)}</span>`).join(' · ')}<br>
     <span class="small">click flag to toggle · R restart · ←/→ panel</span>`;
-  d.querySelector('#devjump').onchange = (e) => { const [sid, i] = e.target.value.split('|'); S.line = 0; enterScene(sid, +i, { hold: false }); };
+  d.querySelector('#devjump').onchange = (e) => { const [sid, i] = e.target.value.split('|'); S.line = 0; enterScene(sid, +i, { hold: false, card: false }); };
   d.querySelectorAll('.flag').forEach((f) => f.onclick = () => { S.flags[f.dataset.k] = !S.flags[f.dataset.k]; renderDev(); });
 }
 
@@ -497,7 +591,7 @@ async function boot() {
   if (params.get('scene')) {
     S = freshState(params.get('scene'));
     for (const f of (params.get('flags') || '').split(',').filter(Boolean)) S.flags[f] = true;
-    enterScene(S.scene, isNaN(+params.get('panel')) ? params.get('panel') : +(params.get('panel') || 0), { hold: false });
+    enterScene(S.scene, isNaN(+params.get('panel')) ? params.get('panel') : +(params.get('panel') || 0), { hold: false, card: params.has('cards') });
   } else titleScreen();
 }
 
@@ -508,7 +602,7 @@ addEventListener('keydown', (e) => {
   if (!DEV || !S) return;
   if (e.key === 'ArrowRight') go(null);
   if (e.key === 'ArrowLeft') { S.panel = Math.max(0, S.panel - 1); S.line = 0; render(); }
-  if (e.key === 'r') { S = freshState(); enterScene(S.scene, 0, { hold: false }); }
+  if (e.key === 'r') { S = freshState(); lastChapter = null; enterScene(S.scene, 0, { hold: false }); }
 });
 const rescale = () => document.documentElement.style.setProperty('--scale', Math.min($stage.clientWidth / 600, $stage.clientHeight / 900).toFixed(3));
 addEventListener('resize', rescale);

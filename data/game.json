@@ -22,7 +22,10 @@
     "sceneFade": 0.6,
     "logo": "assets/logo-hansen-bell.png",
     "menuBg": "assets/bg-main-menu.jpg",
-    "menuMusic": "musicbox"
+    "menuMusic": "kanon",
+    "chapterFadeOut": 1.4,
+    "chapterHold": 1.8,
+    "chapterFadeIn": 1.8
   },
   "fonts": {
     "body": {
@@ -79,16 +82,32 @@
   },
   "audio": {
     "musicbox": {
+      "url": "assets/music-music-box-alice.m4a",
       "synth": "musicbox",
       "loop": true,
       "volume": 0.5,
-      "note": "synth stand-in: add url to replace"
+      "note": "Music Box Alice: the in-world music box"
     },
-    "musicbox_warped": {
+    "still_doll": {
+      "url": "assets/music-still-doll.m4a",
       "synth": "musicbox",
       "loop": true,
       "volume": 0.5,
-      "warp": true
+      "note": "Still Doll: Ending I"
+    },
+    "kanon": {
+      "url": "assets/music-kanon-ending.m4a",
+      "synth": "musicbox",
+      "loop": true,
+      "volume": 0.5,
+      "note": "Wakeshima Kanon, Ending: main menu + dawn"
+    },
+    "maria": {
+      "url": "assets/music-maria-kurenai.m4a",
+      "synth": "musicbox",
+      "loop": true,
+      "volume": 0.38,
+      "note": "Maria Kurenai's Theme: the world souring (scene 5)"
     },
     "bell": {
       "synth": "bell",
@@ -135,7 +154,7 @@
       "color": "#d9b878",
       "portrait": {
         "side": "right",
-        "height": 75
+        "height": 68
       },
       "defaultPose": "talk",
       "sprites": {
@@ -150,7 +169,7 @@
       "color": "#9fc3d6",
       "portrait": {
         "side": "right",
-        "height": 65
+        "height": 60
       },
       "defaultPose": "neutral",
       "variants": {
@@ -183,7 +202,7 @@
       ],
       "camera": {
         "move": "tilt-up",
-        "dur": 50
+        "dur": 75
       }
     },
     "corridor_amber": {
@@ -200,7 +219,7 @@
       },
       "camera": {
         "move": "push",
-        "dur": 40
+        "dur": 60
       }
     },
     "corridor_blue": {
@@ -209,13 +228,25 @@
       "ambient": "cold-flicker",
       "camera": {
         "move": "push",
-        "dur": 26
+        "dur": 39
       }
     },
     "courtyard_amber": {
       "name": "Courtyard (night, warm)",
       "bg": "assets/bg-courtyard-amber.jpg",
-      "leaf": true,
+      "flyers": {
+        "leaves": 6,
+        "moths": [
+          {
+            "x": 18,
+            "y": 50
+          },
+          {
+            "x": 80,
+            "y": 44
+          }
+        ]
+      },
       "sky": {
         "texture": "assets/bg-courtyard-amber-sky.jpg",
         "mask": "assets/bg-courtyard-skymask.png",
@@ -225,12 +256,15 @@
       },
       "camera": {
         "move": "pan-left",
-        "dur": 60
+        "dur": 90
       }
     },
     "courtyard_blue": {
       "name": "Courtyard (late, blue)",
       "bg": "assets/bg-courtyard-blue.jpg",
+      "flyers": {
+        "leaves": 3
+      },
       "sky": {
         "texture": "assets/bg-courtyard-blue-sky.jpg",
         "mask": "assets/bg-courtyard-skymask.png",
@@ -240,16 +274,20 @@
       },
       "camera": {
         "move": "pan-left",
-        "dur": 60
+        "dur": 90
       }
     },
     "courtyard_dawn": {
       "name": "Courtyard (dawn)",
       "bg": "assets/bg-courtyard-dawn.jpg",
       "ambient": "dawn-rise",
+      "flyers": {
+        "leaves": 5,
+        "tone": "pale"
+      },
       "camera": {
         "move": "tilt-up",
-        "dur": 60
+        "dur": 90
       }
     },
     "ward": {
@@ -261,7 +299,7 @@
       },
       "camera": {
         "move": "drift",
-        "dur": 45
+        "dur": 68
       }
     },
     "cistern": {
@@ -276,7 +314,7 @@
       },
       "camera": {
         "move": "pan-right",
-        "dur": 50
+        "dur": 75
       }
     }
   },
@@ -290,6 +328,7 @@
     {
       "id": "ch1",
       "title": "Chapter 1",
+      "card": "CHAPTER 1",
       "scenes": [
         "s1_facade",
         "s2_corridor",
@@ -299,6 +338,7 @@
     {
       "id": "ch2",
       "title": "Chapter 2",
+      "card": "CHAPTER 2",
       "scenes": [
         "s4_ward",
         "s5_courtyard_late"
@@ -307,6 +347,7 @@
     {
       "id": "ch3",
       "title": "Chapter 3",
+      "card": "CHAPTER 3",
       "scenes": [
         "s6_bell",
         "e1_embrace",
@@ -341,14 +382,16 @@
           "hotspots": [
             {
               "id": "secret_door",
+              "type": "enter",
               "x": 35,
               "y": 68,
               "w": 44,
               "h": 16,
               "goto": "scene:x1_cistern",
-              "hint": "shimmer",
               "secret": true,
-              "label": "The small door under the stairs"
+              "delay": 3,
+              "zoomSecs": 3.2,
+              "label": "Enter the small door"
             }
           ],
           "lines": [
@@ -365,6 +408,7 @@
             {
               "style": "thought",
               "text": "They say no one here is ever discharged. They said it kindly, as if it were a comfort.",
+              "pause": 1.2,
               "heavy": true,
               "draft": true
             }
@@ -489,6 +533,7 @@
             {
               "speaker": "lev",
               "text": "I came here in eighty-seven. I was seventeen.",
+              "pause": 1.0,
               "heavy": true,
               "draft": true
             }
@@ -524,18 +569,6 @@
       "next": "s5_courtyard_late",
       "note": "Chandelier sways. Lorenz enters from the right. ONE investigation click on the desk sets truth.",
       "panels": [
-        {
-          "id": "s4p0_card",
-          "black": true,
-          "auto": 1.5,
-          "lines": [
-            {
-              "style": "chapter",
-              "text": "CHAPTER 2",
-              "position": "middle"
-            }
-          ]
-        },
         {
           "id": "s4p1",
           "lines": [
@@ -607,10 +640,15 @@
           "cg": "assets/cg-lorenz-rattled.jpg",
           "fit": "contain",
           "cut": true,
+          "music": {
+            "track": null,
+            "fade": 1.2
+          },
           "lines": [
             {
               "speaker": "lorenz",
               "text": "Forgive me. You resemble someone I knew.",
+              "pause": 1.6,
               "heavy": true,
               "draft": true
             }
@@ -622,6 +660,7 @@
           "hotspots": [
             {
               "id": "desk",
+              "type": "examine",
               "x": 43,
               "y": 58,
               "w": 14,
@@ -630,8 +669,9 @@
               "set": {
                 "truth": true
               },
-              "hint": "shimmer",
-              "label": "The records on the night table"
+              "delay": 1.6,
+              "zoom": 1.7,
+              "label": "Read the records"
             }
           ],
           "lines": [
@@ -656,12 +696,14 @@
             {
               "style": "narration",
               "text": "Beside each name, in the doctor's hand, a second date. Haddad, 1899. Nassar, 1899. Adler: tonight.",
+              "pause": 1.2,
               "heavy": true,
               "draft": true
             },
             {
               "style": "thought",
               "text": "Discharged. They never left.",
+              "pause": 1.6,
               "heavy": true,
               "draft": true
             }
@@ -702,6 +744,10 @@
           },
           "xfade": 0.8,
           "portraitFade": 0.8,
+          "music": {
+            "track": "maria",
+            "fade": 3
+          },
           "lines": [
             {
               "speaker": "lev",
@@ -718,6 +764,8 @@
               "speaker": "lev",
               "text": "Don't follow the bell.",
               "pose": "warning",
+              "pause": 1.0,
+              "silence": 3,
               "heavy": true,
               "draft": true
             },
@@ -749,6 +797,10 @@
     "s6_bell": {
       "title": "The bell",
       "setting": "corridor_blue",
+      "music": {
+        "track": null,
+        "fade": 2
+      },
       "note": "Bell sound. CHOICE 3; Hesitate adds one Lorenz line, then the same path.",
       "panels": [
         {
@@ -758,6 +810,7 @@
             {
               "style": "narration",
               "text": "The bell. One strike. Then nothing at all.",
+              "pause": 2.5,
               "heavy": true,
               "draft": true
             },
@@ -794,6 +847,7 @@
             {
               "speaker": "lorenz",
               "text": "You're afraid of me now. Someone has been talking to you.",
+              "pause": 1.4,
               "heavy": true,
               "draft": true
             }
@@ -817,8 +871,8 @@
       "title": "Ending I - The Embrace",
       "note": "No truth. Dialog stops.",
       "music": {
-        "track": null,
-        "fade": 1
+        "track": "still_doll",
+        "fade": 4
       },
       "panels": [
         {
@@ -856,8 +910,11 @@
       "title": "Ending II - The Harvest",
       "note": "Truth found.",
       "music": {
-        "track": null,
-        "fade": 1
+        "track": "musicbox",
+        "fade": 3
+      },
+      "onEnter": {
+        "set": {}
       },
       "panels": [
         {
@@ -874,56 +931,92 @@
             "delay": 2,
             "ease": "linear"
           },
-          "auto": 8
+          "auto": 8,
+          "musicWarp": 0
         },
         {
-          "id": "e2p2_hold",
+          "id": "e2p2_page",
           "cg": "assets/cg-ending2-page.jpg",
-          "view": {
-            "x": 0,
-            "y": 0,
-            "w": 100,
-            "h": 72
-          },
-          "xfade": 1.2,
-          "music": {
-            "track": "heartbeat",
-            "fade": 0.5
-          },
+          "xfade": 1.4,
           "fx": {
             "type": "nudge",
-            "delay": 1.6
+            "delay": 2
           },
-          "auto": 3
+          "views": [
+            {
+              "view": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 72
+              },
+              "hold": 3,
+              "warp": 1,
+              "layer": {
+                "track": "heartbeat",
+                "fade": 2,
+                "volume": 0.7
+              }
+            },
+            {
+              "view": {
+                "x": 5,
+                "y": 74.5,
+                "w": 44.5,
+                "h": 25.5
+              },
+              "dur": 4.5,
+              "hold": 2.2,
+              "warp": 2
+            },
+            {
+              "view": {
+                "x": 52.5,
+                "y": 74.5,
+                "w": 42.5,
+                "h": 25.5
+              },
+              "dur": 3.5,
+              "hold": 2.2,
+              "warp": 3
+            },
+            {
+              "view": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100,
+                "fit": "contain"
+              },
+              "dur": 4.5,
+              "hold": 2.5,
+              "layer": {
+                "track": "heartbeat",
+                "fade": 1.5,
+                "volume": 1
+              }
+            }
+          ],
+          "auto": 22.4
         },
         {
-          "id": "e2p3_her",
-          "cg": "assets/cg-ending2-herface.jpg",
-          "cut": true,
-          "auto": 1.2
-        },
-        {
-          "id": "e2p4_his",
-          "cg": "assets/cg-ending2-hisface.jpg",
-          "cut": true,
-          "auto": 1.2
-        },
-        {
-          "id": "e2p5_rip",
+          "id": "e2p3_rip",
           "cg": "assets/cg-harvest-rip.jpg",
-          "cut": true,
-          "stopMusicAfter": 1.35,
+          "xfade": 1.2,
+          "stopMusicAfter": 5.35,
           "fx": {
             "type": "harvest",
-            "scale": 1.15,
-            "ms": 100,
-            "flash": 150,
+            "from": 0.62,
+            "approach": 5,
+            "close": 2.1,
+            "ms": 110,
+            "flash": 160,
             "x": 32,
             "y": 57,
-            "drainDelay": 2,
+            "drainDelay": 2.4,
             "drain": 3
           },
-          "auto": 5.4,
+          "auto": 11,
           "goto": "end:ending2"
         }
       ]
@@ -971,6 +1064,7 @@
             "track": "musicbox",
             "fade": 2
           },
+          "musicWarp": 1,
           "fx": {
             "type": "push",
             "scale": 1.03,
@@ -986,6 +1080,8 @@
             {
               "style": "thought",
               "text": "Discharged. They never left.",
+              "pause": 1.6,
+              "silence": 3,
               "heavy": true,
               "draft": true
             }
@@ -997,8 +1093,11 @@
       "title": "Secret: dawn",
       "setting": "courtyard_dawn",
       "music": {
-        "track": null,
-        "fade": 3
+        "track": "kanon",
+        "fade": 4
+      },
+      "onEnter": {
+        "set": {}
       },
       "note": "First warm light; brightness rises 10% slowly.",
       "panels": [

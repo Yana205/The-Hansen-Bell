@@ -11,12 +11,19 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
   background: var(--ink); overflow: hidden;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
   cursor: pointer; box-shadow: 0 0 80px rgba(0,0,0,.8);
+  --band: max(124px, calc(176px * var(--scale, 1)));   /* dialog band: text lives here, never on the art */
 }
 @media (max-aspect-ratio: 2/3) { #stage { width: 100vw; } }
 
 /* ---------- frame / camera / plate ---------- */
 .wrap { position: absolute; inset: 0; }
-.black-hold { background: #000; animation: fade .4s both; z-index: 1; }
+.wrap.banded { background: linear-gradient(180deg, #07080b, #040507); }
+.wrap.banded .frame { bottom: var(--band); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); }
+.black-hold { background: #000; animation: fade .4s both; z-index: 6; }
+.black-hold.slow { animation: fade var(--dur, 1.4s) ease-in both; }
+.chapter-card { position: absolute; inset: 0; display: grid; place-items: center; color: #efe2c6; letter-spacing: .32em; text-indent: .32em;
+  font-size: max(22px, calc(34px * var(--scale, 1))); animation: chapterIn 1.2s ease-out both; text-shadow: 0 0 18px rgba(224,168,90,.35); }
+.chapter-card.out { animation: chapterOut 1.1s ease-in both; }
 .frame { position: absolute; inset: 0; overflow: hidden; background: #000; animation-duration: var(--dur, .6s); animation-fill-mode: both; animation-timing-function: ease-in-out; }
 .cam { position: absolute; inset: 0; transform-origin: center; will-change: transform; container-type: size; }
 .plate { position: absolute; left: 50%; top: 50%; width: max(100cqw, 66.667cqh); height: max(100cqh, 150cqw); translate: -50% -50%; overflow: hidden; }
@@ -40,9 +47,14 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 .dust { position: absolute; inset: 0; pointer-events: none; }
 .dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,214,150,.85); box-shadow: 0 0 6px rgba(255,190,110,.8); animation: mote 14s linear infinite; }
 .dust.down i { animation-name: moteDown; }
-.leaf { position: absolute; top: 22%; left: -8%; width: 4%; pointer-events: none; animation: leaf 20s linear infinite; }
+.flyers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.leaf { position: absolute; left: -8%; width: 4%; pointer-events: none; animation: leaf 22s linear infinite; }
 .leaf svg { width: 100%; overflow: visible; }
 .leaf path { fill: #2b2a18; stroke: #0b0a06; stroke-width: .8; }
+.leaf.tone-pale path { fill: #8d7a6e; stroke: #3d322c; }
+.moth { position: absolute; width: 1.8%; min-width: 7px; pointer-events: none; animation: moth 6s ease-in-out infinite; }
+.moth svg { width: 100%; overflow: visible; animation: flap .16s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+.moth path { fill: #e9d9b8; opacity: .85; }
 .ripple { position: absolute; width: 12%; aspect-ratio: 3 / 1; translate: -50% -50%; border-radius: 50%; border: 1.5px solid rgba(220,240,255,.7); pointer-events: none; opacity: 0; animation: ripple var(--every, 8s) ease-out infinite; }
 .amb-flicker { animation: lampFlicker 3s steps(1) infinite; }
 .amb-cold-flicker { animation: coldFlicker 9s ease-in-out infinite; }
@@ -60,16 +72,29 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 .fx-strands svg { position: absolute; top: -10%; width: 6%; height: 60%; opacity: .35; animation: strand 9s ease-in-out infinite; }
 .fx-strands path { fill: none; stroke: #111; stroke-width: .8; }
 
-/* ---------- hotspots ---------- */
-.hotspot { position: absolute; z-index: 2; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; border-radius: 40% 40% 6% 6%; }
-.hotspot.hint-shimmer { animation: hint 6s linear infinite; }
-.hotspot.revealed { box-shadow: 0 0 22px 6px rgba(130,190,255,.5), inset 0 0 30px rgba(130,190,255,.45); animation: none; }
-.hotspot:focus-visible { outline: 1px dashed rgba(255,255,255,.6); }
+/* ---------- hotspots (point & click) ----------
+   Each spot shows a pulsing marker with its action icon (enter / look), a label, and its own cursor.
+   Touch targets never go below 56px; on touch screens the label is always shown. */
+.hotspot { position: absolute; z-index: 4; padding: 0; margin: 0; border: 0; background: transparent; border-radius: 40% 40% 8% 8%; min-width: 56px; min-height: 56px; translate: 0 0; transition: box-shadow .35s, background .35s; }
+.hotspot.type-enter { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 32 32'%3E%3Cpath d='M9 28V12a7 7 0 0 1 14 0v16' fill='%2316121f' stroke='%23f1cd85' stroke-width='2.4'/%3E%3Cpath d='M16 15v8M12.5 19.5 16 23l3.5-3.5' fill='none' stroke='%23f1cd85' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 17 17, pointer; }
+.hotspot.type-examine { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='7.5' fill='%2316121f' fill-opacity='.6' stroke='%23f1cd85' stroke-width='2.4'/%3E%3Cpath d='M19.5 19.5 26 26' stroke='%23f1cd85' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 14 14, pointer; }
+.hotspot:hover, .hotspot:focus-visible { outline: none; background: radial-gradient(ellipse at 50% 60%, rgba(255,214,150,.18), transparent 70%); box-shadow: inset 0 0 0 1px rgba(241,205,133,.55), 0 0 26px rgba(241,205,133,.25); }
+.hotspot.revealed { box-shadow: 0 0 22px 6px rgba(130,190,255,.5), inset 0 0 30px rgba(130,190,255,.45); }
+.hs-mark { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(38px, calc(46px * var(--scale, 1))); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(12,10,18,.72); border: 1.5px solid #c8923f; box-shadow: 0 0 0 0 rgba(241,205,133,.6);
+  opacity: 0; scale: .6; transition: opacity 1.4s ease, scale 1.4s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.hotspot.shown .hs-mark { opacity: 1; scale: 1; animation: hsPulse 2.6s ease-out 1.4s infinite; }
+.hs-mark svg { width: 62%; height: 62%; fill: none; stroke: #f1cd85; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hs-label { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; padding: .2em .7em; font: 600 max(12px, calc(14px * var(--scale, 1)))/1.3 'Cinzel', Georgia, serif; letter-spacing: .08em;
+  color: #f1e2c6; background: rgba(10,8,14,.85); border: 1px solid rgba(200,146,63,.6); opacity: 0; transition: opacity .3s; }
+.hotspot:hover .hs-label, .hotspot:focus-visible .hs-label { opacity: 1; }
+@media (hover: none) { .hotspot.shown .hs-label { opacity: 1; } }
+.hotspot.chosen .hs-mark { animation: none; scale: 1.35; opacity: 0; transition: opacity .9s, scale .9s; }
 
 /* ---------- dialog portraits ---------- */
 /* Bottom-anchored, each in its own half so the center stays clear; only the speaker is shown. */
 .portraits { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.portrait { position: absolute; bottom: 0; width: 48%; opacity: 0; transition: opacity var(--pfade, 200ms) linear; }
+.portrait { position: absolute; bottom: calc(var(--band) - 6px); width: 48%; opacity: 0; transition: opacity var(--pfade, 200ms) linear; }
 .portrait.on { opacity: 1; }
 .portrait.side-left { left: 0; }
 .portrait.side-right { right: 0; }
@@ -81,7 +106,7 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 
 /* ---------- text ---------- */
 .text { position: absolute; left: 5%; right: 5%; z-index: 5; line-height: 1.4; animation: fade .3s both; }
-.text.pos-bottom { bottom: max(4%, env(safe-area-inset-bottom)); }
+.text.pos-bottom { bottom: max(12px, env(safe-area-inset-bottom)); min-height: calc(var(--band) - 34px); }
 .text.pos-top { top: max(5%, env(safe-area-inset-top)); }
 .text.pos-middle { top: 50%; transform: translateY(-50%); }
 .text .speaker { position: absolute; top: 0; left: 1em; translate: 0 -55%; font-size: .66em; letter-spacing: .16em; text-transform: uppercase; padding: .25em .8em; background: #0a0f13; border: 1px solid rgba(224,168,90,.45); }
@@ -93,7 +118,7 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 .cursor::after { content: '▾'; margin-left: .4em; opacity: .6; animation: blink 1s infinite; }
 
 /* ---------- choices ---------- */
-.choices { position: absolute; left: 8%; right: 8%; bottom: 30%; z-index: 8; display: flex; flex-direction: column; gap: 10px; }
+.choices { position: absolute; left: 8%; right: 8%; bottom: calc(var(--band) + 4%); z-index: 8; display: flex; flex-direction: column; gap: 10px; }
 .choice { font: inherit; font-size: max(16px, calc(20px * var(--scale, 1))); color: var(--paper); background: rgba(6,10,14,.92); border: 1px solid rgba(224,168,90,.6); padding: .7em 1em; min-height: 48px; cursor: pointer; text-align: left; transition: background .2s, transform .2s; }
 .choice:hover, .choice:focus-visible { background: rgba(60,40,15,.95); transform: translateX(6px); outline: none; }
 
@@ -132,7 +157,12 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 @keyframes doorBreathe { 0%, 100% { opacity: .6 } 50% { opacity: .9 } }
 @keyframes mote { 0% { transform: translate(0, 0); opacity: 0 } 15% { opacity: .9 } 85% { opacity: .7 } 100% { transform: translate(40px, -90px); opacity: 0 } }
 @keyframes moteDown { 0% { transform: translate(0, 0); opacity: 0 } 15% { opacity: .8 } 85% { opacity: .6 } 100% { transform: translate(14px, 110px); opacity: 0 } }
-@keyframes leaf { 0%, 70% { transform: translate(0, 0) rotate(0); opacity: 0 } 71% { opacity: .9 } 99% { transform: translate(2600%, 420%) rotate(540deg); opacity: .9 } 100% { opacity: 0 } }
+@keyframes leaf { 0% { transform: translate(0, 0) rotate(0); opacity: 0 } 4% { opacity: .9 } 30% { transform: translate(800%, calc(var(--dy, 300%) * .25)) rotate(calc(var(--spin, 540deg) * .3)) } 65% { transform: translate(1700%, calc(var(--dy, 300%) * .6)) rotate(calc(var(--spin, 540deg) * .7)) } 96% { opacity: .9 } 100% { transform: translate(2700%, var(--dy, 300%)) rotate(var(--spin, 540deg)); opacity: 0 } }
+@keyframes moth { 0%, 100% { transform: translate(0, 0) } 20% { transform: translate(140%, -120%) } 45% { transform: translate(-60%, -220%) } 70% { transform: translate(-160%, 40%) } 85% { transform: translate(60%, 120%) } }
+@keyframes flap { from { transform: scaleX(1) } to { transform: scaleX(.35) } }
+@keyframes hsPulse { 0% { box-shadow: 0 0 0 0 rgba(241,205,133,.65) } 70% { box-shadow: 0 0 0 18px rgba(241,205,133,0) } 100% { box-shadow: 0 0 0 0 rgba(241,205,133,0) } }
+@keyframes chapterIn { from { opacity: 0; letter-spacing: .5em } to { opacity: 1; letter-spacing: .32em } }
+@keyframes chapterOut { from { opacity: 1 } to { opacity: 0 } }
 @keyframes ripple { 0% { opacity: .8; transform: scale(.1) } 40% { opacity: 0; transform: scale(1.4) } 100% { opacity: 0; transform: scale(1.4) } }
 @keyframes lampFlicker { 0% { opacity: 1 } 14% { opacity: .93 } 21% { opacity: 1 } 37% { opacity: .9 } 44% { opacity: .98 } 63% { opacity: .92 } 79% { opacity: 1 } 91% { opacity: .94 } }
 @keyframes coldFlicker { 0%, 100% { filter: brightness(1) } 40% { filter: brightness(.93) saturate(.85) } 70% { filter: brightness(.97) } }
@@ -147,7 +177,7 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 
 /* stillness for players who ask for it */
 @media (prefers-reduced-motion: reduce) {
-  .sky, .stars, .shimmer, .chandelier, .glowspot, .dust i, .leaf, .ripple, .amb-flicker, .amb-cold-flicker, .fx-strands svg, .portrait img, .fx-red { animation: none !important; }
+  .sky, .stars, .shimmer, .chandelier, .glowspot, .dust i, .leaf, .moth, .moth svg, .hs-mark, .ripple, .amb-flicker, .amb-cold-flicker, .fx-strands svg, .portrait img, .fx-red { animation: none !important; }
   .cam { transition: none !important; }
 }
 
@@ -210,3 +240,6 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 @keyframes camTiltUp   { from { transform: scale(1.09) translateY(-3%) } to { transform: scale(1.04) translateY(2%) } }
 @keyframes camDrift    { from { transform: scale(1.05) translate(1.5%, 1%) } to { transform: scale(1.08) translate(-1.5%, -1%) } }
 @media (prefers-reduced-motion: reduce) { .rig { animation: none !important; } }
+
+.home-btn { right: calc(max(12px, env(safe-area-inset-right)) + max(44px, calc(56px * var(--scale, 1))) + 10px); }
+.home-btn .notes g { fill: var(--note); }
