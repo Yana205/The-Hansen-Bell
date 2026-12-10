@@ -19,7 +19,10 @@
     "heavyHold": 1.5,
     "sceneHold": 1,
     "xfade": 0.6,
-    "sceneFade": 0.6
+    "sceneFade": 0.6,
+    "logo": "assets/logo-hansen-bell.png",
+    "menuBg": "assets/bg-main-menu.jpg",
+    "menuMusic": "musicbox"
   },
   "fonts": {
     "body": {
@@ -33,6 +36,10 @@
     "hand": {
       "family": "'Homemade Apple', cursive",
       "url": "https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap"
+    },
+    "menu": {
+      "family": "'Cinzel', 'IM Fell English SC', Georgia, serif",
+      "url": "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap"
     }
   },
   "styles": {

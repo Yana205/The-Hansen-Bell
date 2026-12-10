@@ -10,7 +10,7 @@ A = 'assets/'
 G['meta'].update({
     'title': 'The Hansen Bell', 'startScene': 's1_facade', 'textSpeed': 25,      # 40 ms per character
     'heavyHold': 1.5, 'sceneHold': 1, 'xfade': 0.6, 'sceneFade': 0.6, 'portraitFade': 0.2,
-    'thoughtSpeaker': 'miriam', 'variants': [{'if': {'night': True}, 'variant': 'night'}],
+    'thoughtSpeaker': 'miriam', 'logo': A + 'logo-hansen-bell.png', 'menuBg': A + 'bg-main-menu.jpg', 'menuMusic': 'musicbox', 'variants': [{'if': {'night': True}, 'variant': 'night'}],
 })
 G['meta'].pop('warpAfterTruth', None)
 
@@ -170,6 +170,7 @@ G['scenes'] = {
 }
 
 G['endings'] = {'ending1': {'title': 'ENDING I - THE EMBRACE'}, 'ending2': {'title': 'ENDING II - THE HARVEST'}, 'ending3': {'title': 'SECRET ENDING - DAWN'}}
+G['fonts']['menu'] = {'family': "'Cinzel', 'IM Fell English SC', Georgia, serif", 'url': 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap'}
 G['styles']['chapter'] = {'font': 'title', 'size': 40, 'color': '#f1e6c8', 'box': 'none', 'align': 'center'}
 
 json.dump(G, open(P, 'w'), indent=2, ensure_ascii=False); open(P, 'a').write('\n')

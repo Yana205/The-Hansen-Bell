@@ -371,22 +371,57 @@ function advance() {
 }
 
 // ---------------- screens ----------------
+// Framed buttons drawn as SVG (chamfered gold frame, inner line, diamonds) so they stay crisp at any size.
+const FRAME_SVG = (w, h, c = 14) => `<svg class="frame-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+  <polygon class="f-outer" vector-effect="non-scaling-stroke" points="${c},1.5 ${w - c},1.5 ${w - 1.5},${c} ${w - 1.5},${h - c} ${w - c},${h - 1.5} ${c},${h - 1.5} 1.5,${h - c} 1.5,${c}"/>
+  <polygon class="f-inner" vector-effect="non-scaling-stroke" points="${c + 4},7 ${w - c - 4},7 ${w - 7},${c + 4} ${w - 7},${h - c - 4} ${w - c - 4},${h - 7} ${c + 4},${h - 7} 7,${h - c - 4} 7,${c + 4}"/></svg>`;
+const NOTES_SVG = `<svg class="notes" viewBox="0 0 64 64" aria-hidden="true"><g>
+  <ellipse cx="21" cy="46" rx="8" ry="6" transform="rotate(-18 21 46)"/><ellipse cx="45" cy="41" rx="8" ry="6" transform="rotate(-18 45 41)"/>
+  <rect x="25.5" y="17" width="4" height="29"/><rect x="49.5" y="12" width="4" height="29"/><polygon points="25.5,17 53.5,10 53.5,18 25.5,25"/></g>
+  <g class="slash"><line x1="13" y1="13" x2="52" y2="52" stroke-width="8"/><line x1="13" y1="13" x2="52" y2="52" stroke-width="4"/></g></svg>`;
+
+function menuButton(label, onClick, cls = '') {
+  const b = el('button', `menu-btn ${cls}`);
+  b.innerHTML = `${FRAME_SVG(520, 90)}<i class="dia l"></i><span class="lbl"></span><i class="dia r"></i>`;
+  b.querySelector('.lbl').textContent = label;
+  b.onclick = (e) => { e.stopPropagation(); onClick(); };
+  return b;
+}
+
+// One music toggle, on the menu and in game (top-right). Remembers the choice.
+const $music = el('button', 'music-btn');
+$music.innerHTML = `${FRAME_SVG(64, 64, 12)}${NOTES_SVG}`;
+const syncMusic = () => { $music.classList.toggle('muted', audio.muted); $music.setAttribute('aria-label', audio.muted ? 'Music off' : 'Music on'); $music.setAttribute('aria-pressed', String(!audio.muted)); };
+$music.onclick = (e) => {
+  e.stopPropagation(); audio.unlock(); audio.setMuted(!audio.muted); syncMusic();
+  if (!audio.muted && $stage.querySelector('.screen.menu')) audio.play(G.meta.menuMusic, { fade: 2 });
+};
+const mountMusic = () => { syncMusic(); $stage.append($music); };
+
 function titleScreen() {
   clearTimers(); setPortrait(null);
   const saved = localStorage.getItem(SAVE_KEY);
   const seen = seenEndings();
-  const s = el('div', 'screen');
-  s.append(titleEl(G.meta.title), el('div', 'small', 'Jerusalem, 1900'));
-  const begin = el('button', '', 'Begin'); begin.onclick = (e) => { e.stopPropagation(); start(true); };
-  s.append(begin);
-  if (saved) { const c = el('button', '', 'Continue'); c.onclick = (e) => { e.stopPropagation(); start(false); }; s.append(c); }
-  if (seen.length) s.append(el('div', 'small', `Endings found: ${seen.length}/${Object.keys(G.endings || {}).length}`));
-  $stage.innerHTML = ''; $stage.append(s);
+  const s = el('div', 'screen menu');
+  if (G.meta.menuBg) { const bg = el('img', 'menu-bg'); bg.src = G.meta.menuBg; bg.alt = ''; bg.draggable = false; s.append(bg); }
+  s.append(el('div', 'menu-shade'));
+  if (G.meta.logo) { const lg = el('img', 'menu-logo'); lg.src = G.meta.logo; lg.alt = G.meta.title; lg.draggable = false; s.append(lg); }
+  else s.append(titleEl(G.meta.title));
+  const btns = el('div', 'menu-buttons');
+  btns.append(menuButton('Start', () => start(true)));
+  if (saved) btns.append(menuButton('Continue', () => start(false), 'secondary'));
+  if (seen.length) btns.append(el('div', 'small', `Endings found: ${seen.length} / ${Object.keys(G.endings || {}).length}`));
+  s.append(btns);
+  $stage.innerHTML = ''; $stage.append(s); mountMusic();
+  // menu music starts with the first touch (browsers block sound before that)
+  const kick = () => { audio.unlock(); if (!audio.muted && $stage.querySelector('.screen.menu')) audio.play(G.meta.menuMusic, { fade: 2 }); };
+  if (audio.ctx?.state === 'running') kick(); else s.addEventListener('pointerdown', kick, { once: true });
 }
 
 function start(fresh) {
   audio.unlock();
-  $stage.innerHTML = '';
+  audio.play(null, { fade: 1.2 });          // menu music out; scenes bring their own
+  $stage.innerHTML = ''; mountMusic();
   if (fresh || !localStorage.getItem(SAVE_KEY)) { S = freshState(); return enterScene(S.scene, 0, { hold: false }); }
   S = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (!G.scenes[S.scene]) S = freshState();
@@ -401,7 +436,7 @@ function showEnding(id) {
   const s = el('div', 'screen ending-card');
   s.append(titleEl(G.endings?.[id]?.title || 'The End'));
   const b = el('button', '', 'Return');
-  b.onclick = (e) => { e.stopPropagation(); audio.play(null, { fade: 1.5 }); start(true); };   // replay; the secret door now glows
+  b.onclick = (e) => { e.stopPropagation(); audio.play(null, { fade: 1.5 }); start(true); };   // replay (spec); the secret door now glows
   s.append(b); $stage.append(s);
 }
 

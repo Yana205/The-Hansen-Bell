@@ -13,13 +13,19 @@ const BASS = { 0: 45, 3: 52, 6: 45, 9: 40, 12: 41, 15: 45, 18: 40, 21: 45, 24: 4
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
 export class Audio {
-  constructor() { this.lib = {}; this.key = null; this.cur = null; }
+  constructor() { this.lib = {}; this.key = null; this.cur = null; this.files = new Set(); this.muted = localStorage.getItem('hansen-muted') === '1'; }
+
+  setMuted(m) {
+    this.muted = m; localStorage.setItem('hansen-muted', m ? '1' : '0');
+    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05);
+    for (const a of this.files) a.muted = m;
+  }
   setLibrary(lib) { this.lib = lib || {}; }
 
   unlock() {
     if (!this.ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-      this.ctx = new C(); this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
+      this.ctx = new C(); this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.9; this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
   }
@@ -39,7 +45,7 @@ export class Audio {
   stopNow() { this.cur?.stop(0); this.cur = null; this.key = null; }   // cut mid-beat
 
   fileTrack(t, vol, fade) {
-    const a = new window.Audio(t.url); a.loop = t.loop !== false; a.volume = 0; a.preservesPitch = false;
+    const a = new window.Audio(t.url); a.loop = t.loop !== false; a.volume = 0; a.preservesPitch = false; a.muted = this.muted; this.files.add(a);
     a.play().catch(() => {});
     const ramp = (to, secs, done) => {
       const from = a.volume, t0 = performance.now(), ms = Math.max(1, secs * 1000);
@@ -48,7 +54,8 @@ export class Audio {
     };
     ramp(vol, fade);
     let wob; if (t.warp) { let ph = 0; wob = setInterval(() => { ph += 0.13; a.playbackRate = 0.94 + Math.sin(ph) * 0.035; }, 120); }
-    return { setVolume: (v, f) => ramp(v, f), stop: (f) => { clearInterval(wob); if (!f) { a.pause(); return; } ramp(0, f, () => a.pause()); } };
+    const end = () => { a.pause(); this.files.delete(a); };
+    return { setVolume: (v, f) => ramp(v, f), stop: (f) => { clearInterval(wob); if (!f) return end(); ramp(0, f, end); } };
   }
 
   synthTrack(t, vol, fade) {
@@ -89,7 +96,7 @@ export class Audio {
   // ---------- one-shots ----------
   sfx(key) {
     const t = this.lib[key]; if (!t) return;
-    if (t.url) { const a = new window.Audio(t.url); a.volume = t.volume ?? 1; a.play().catch(() => {}); return; }
+    if (t.url) { if (this.muted) return; const a = new window.Audio(t.url); a.volume = t.volume ?? 1; a.play().catch(() => {}); return; }
     if (!this.ctx) return;
     const out = this.ctx.createGain(); out.gain.value = t.volume ?? 1; out.connect(this.master);
     const now = this.ctx.currentTime + 0.02;
