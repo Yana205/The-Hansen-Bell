@@ -103,5 +103,9 @@ Engine: custom static web engine (no build step). See README.md.
 - All game content lives in `data/game.json` (or the Supabase `game_data` row if `engine/config.js` is filled). Engine code never contains story text.
 - `editor.html` = live editor with preview; persists via GitHub PAT commit, Supabase, or download.
 - Scene ids: s1_gate, s2_courtyard, s3_corridor, s4_doctor, s5_courtyard_dusk, s6_corridor_night, s7_cistern, s8_finale, e3_dawn. Endings: ending1, ending2, ending3.
-- Backgrounds: `assets/bg/` (placeholder SVGs from tools/gen-placeholder-bgs.mjs; real ones via tools/mangafy.html).
+- Backgrounds: `assets/bg/`: portrait crops (2:3) + a sky layer (texture + mask) per exterior; courtyard also has glow + dust, and a `night` variant (blue) that swaps in after `truth_found` together with Lev's night sprite. Cistern crossfades with its water-shine twin (`shimmer`). Only the dawn orchard is still a placeholder SVG.
+- CGs: `assets/cg/` are full-screen takeovers (`cg` on a panel), never mixed with sprites. `view` crops a page into scroll beats.
+- Sprites: `assets/chars/<who>/<pose>.png`, transparent. One portrait at a time (speaker), Miriam bottom-left 60%, Lorenz bottom-right 75%, Lev bottom-right 65%. Pipeline: tools/asset-pipeline/.
+- Animation: one `fx` per scene (push, flicker, cold-flicker, glow, punch, strands); stillness is the default. `auto` = timed beat.
+- Still missing: music box close-up, Ending 1 embrace CG (cg-ending1-kiss), dawn courtyard (Ending 3), blue corridor (scene 6).
 Aspect: vertical-friendly panels encouraged (manga reading direction, top to bottom).

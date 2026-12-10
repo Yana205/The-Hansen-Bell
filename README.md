@@ -37,8 +37,11 @@ The editor keeps an unsaved draft in localStorage and offers to restore it.
 ## Data model (data/game.json)
 
 - **scene**: `title, setting, note, music {track, fade, volume}, onEnter {set:{flag:val}}, panels[], next`
-- **panel**: `id, layout (full|tall|wide|inset), bg, image (full illustrated panel), imageFit, anim {in, duration, kenburns}, filter {tint amber|blue|none, screentone 0-1, warp}, music, sfx, sprites[], lines[], choices[], if, goto, branch[]`
-- **line**: `speaker, style, text, position, speed, sfx, css`
+- **panel**: `id, layout (full|tall|wide|inset), bg, image, imageFit, cg (full-screen takeover), fit, view {x,y,w,h} (% of the CG, for page scroll beats), black, auto (seconds, timed beat), fx, anim {in, duration, kenburns}, filter {tint, screentone, warp}, music, sfx, lines[], choices[], if, goto, branch[]`
+- **fx** (one per scene): `"flicker"`, `"cold-flicker"`, `{"type":"push","scale":1.05,"duration":8}`, `{"type":"glow","x":57,"y":55,"r":16,"delay":1.5}`, `"punch"` (scale punch + white flash), `"strands"`; an array combines them
+- **setting**: `bg, focus, tint, sky {texture, mask, height, speed}, stars, glow, dust {x,y,w,h,count}, mist, ambient, variants {night: {...}}`. `meta.variants` picks the world variant (default: `night` after `truth_found`); a scene can force one with `variant`.
+- **character**: `portrait {side, height}` (none = name-only dialog), `defaultPose, thoughtPose, poseChapters {pose: [chapterIds]}, variants {night: {pose: pose}}, sprites {pose: url}`. Scene/chapter `poses {who: pose}` set defaults; a line's `pose` overrides.
+- **line**: `speaker, style, text, pose, portrait, position, speed, sfx, css`
 - **choice**: `label, set {flag:val}, goto, if`
 - **goto**: `panelId` · `scene:sceneId` · `end:endingId` · `@next` · blank = next panel. Panels whose `if` fails are skipped.
 - **anim.in**: fade, slide-up/down/left/right, zoom-in/out, shake, flicker, none

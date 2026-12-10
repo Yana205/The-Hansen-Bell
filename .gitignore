@@ -1,3 +1,5 @@
 .DS_Store
 .claude/settings.local.json
 node_modules/
+# Reference-only manga scans: never ship
+images/closeup-alsomt-kiss-*.jpg

@@ -46,6 +46,56 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 .sprite.flip { transform: translateX(-50%) scaleX(-1); }
 .sprite-missing { position: absolute; bottom: 4%; width: 26%; height: 70%; transform: translateX(-50%); border: 2px dashed rgba(255,255,255,.35); display: grid; place-items: center; color: rgba(255,255,255,.5); font: 12px monospace; }
 
+/* ---------- living background layers ---------- */
+.cam { position: absolute; inset: 0; transform-origin: center; will-change: transform; }
+.cg { position: absolute; max-width: none; }
+.sky { position: absolute; inset: 0; background-repeat: repeat-x; background-position: 0 0;
+  -webkit-mask-image: var(--mask); mask-image: var(--mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  animation: skyDrift var(--sky-dur, 60s) linear infinite; }
+.stars, .glow, .shimmer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.shimmer { animation: shimmer 5s ease-in-out infinite; }
+.stars { animation: twinkle 4.5s ease-in-out infinite; }
+.glow { mix-blend-mode: screen; animation: breathe 7s ease-in-out infinite; }
+.dust { position: absolute; inset: 0; pointer-events: none; }
+.dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 214, 150, .85); box-shadow: 0 0 6px rgba(255, 190, 110, .8); animation: mote 14s linear infinite; }
+.mist { position: absolute; left: -50%; right: -50%; bottom: 0; height: 26%; pointer-events: none;
+  background: radial-gradient(ellipse at 30% 100%, rgba(170, 200, 225, .32), transparent 60%), radial-gradient(ellipse at 75% 100%, rgba(150, 185, 215, .26), transparent 55%);
+  filter: blur(8px); animation: mist 40s ease-in-out infinite alternate; }
+.amb-flicker { animation: lampFlicker 3.2s steps(1) infinite; }
+.amb-cold-flicker { animation: coldFlicker 9s ease-in-out infinite; }
+.fx-glow { position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1; border-radius: 50%; opacity: 0; mix-blend-mode: screen; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 196, 110, .95), rgba(230, 150, 60, .45) 40%, transparent 70%); transition: opacity 2.5s ease-in; }
+.fx-glow.on { opacity: 1; }
+.fx-punch { animation: punch .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+.fx-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; z-index: 2; animation: flash .55s ease-out both; }
+.fx-strands { position: absolute; inset: 0; pointer-events: none; }
+.fx-strands svg { position: absolute; top: -10%; width: 6%; height: 60%; opacity: .35; animation: strand 9s ease-in-out infinite; }
+.fx-strands path { fill: none; stroke: #111; stroke-width: .8; }
+
+@keyframes shimmer { 0%, 100% { opacity: 0 } 50% { opacity: 1 } }
+@keyframes skyDrift { from { background-position: 0% 0 } to { background-position: 200% 0 } }
+@keyframes twinkle { 0%, 100% { opacity: 1 } 30% { opacity: .45 } 55% { opacity: .9 } 75% { opacity: .55 } }
+@keyframes breathe { 0%, 100% { opacity: .18 } 50% { opacity: .55 } }
+@keyframes mote { 0% { transform: translate(0, 0); opacity: 0 } 15% { opacity: .9 } 85% { opacity: .7 } 100% { transform: translate(40px, -90px); opacity: 0 } }
+@keyframes mist { from { transform: translateX(-6%) } to { transform: translateX(6%) } }
+@keyframes lampFlicker { 0% { filter: brightness(1) } 12% { filter: brightness(.95) } 19% { filter: brightness(1.04) } 33% { filter: brightness(.97) } 47% { filter: brightness(1.05) } 61% { filter: brightness(.96) } 78% { filter: brightness(1.02) } 90% { filter: brightness(.95) } }
+@keyframes coldFlicker { 0%, 100% { filter: brightness(1) saturate(.95) } 40% { filter: brightness(.93) saturate(.85) hue-rotate(-6deg) } 70% { filter: brightness(.97) saturate(.9) } }
+@keyframes punch { 0% { transform: scale(1) } 40% { transform: scale(1.14) } 100% { transform: scale(1.07) } }
+@keyframes flash { 0% { opacity: .95 } 100% { opacity: 0 } }
+@keyframes strand { 0%, 100% { transform: translate(0, 0) rotate(-3deg) } 50% { transform: translate(12px, 18px) rotate(4deg) } }
+
+/* ---------- dialog portraits ---------- */
+/* Anchored to the bottom edge, each kept to its own half so the center of the frame stays clear. */
+.portraits { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.portrait { position: absolute; bottom: 0; width: 48%; opacity: 0; transition: opacity var(--pfade, 200ms) linear; }
+.portrait.on { opacity: 1; }
+.portrait.side-left { left: 0; }
+.portrait.side-right { right: 0; }
+.portrait img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 18px rgba(0,0,0,.55)); }
+.portrait.side-left img { object-position: left bottom; }
+.portrait.side-right img { object-position: right bottom; }
+.has-portrait .sprites { display: none; } /* only one character on screen during dialog */
+
 /* ---------- text ---------- */
 .text { position: absolute; left: 6%; right: 6%; z-index: 5; line-height: 1.35; animation: fade .4s both; }
 .text.pos-bottom { bottom: 5%; }
@@ -105,3 +155,9 @@ body { display: grid; place-items: center; font-family: Georgia, serif; -webkit-
 @keyframes kenburns { from { transform: scale(1.02) translate(0,0) } to { transform: scale(1.12) translate(-2%,-2%) } }
 @keyframes warp { 0%,100% { filter: none; transform: none } 50% { filter: hue-rotate(-12deg) contrast(1.1); transform: skewX(.6deg) scale(1.01) } }
 @keyframes blink { 50% { opacity: 0 } }
+
+/* stillness for players who ask for it */
+@media (prefers-reduced-motion: reduce) {
+  .sky, .stars, .glow, .shimmer, .dust i, .mist, .amb-flicker, .amb-cold-flicker, .fx-strands svg, .bg.kenburns { animation: none !important; }
+  .cam { transition: none !important; }
+}

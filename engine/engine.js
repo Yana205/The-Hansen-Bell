@@ -25,6 +25,7 @@ const titleEl = (text) => { const t = el('h1'); t.textContent = text; t.style.fo
 const test = (cond) => !cond || Object.entries(cond).every(([k, v]) => !!S.flags[k] === !!v);
 const scene = () => G.scenes[S.scene];
 const panel = () => scene()?.panels[S.panel];
+const cssUrl = (u) => `url("${encodeURI(String(u)).replace(/["()]/g, (c) => '%' + c.charCodeAt(0).toString(16))}")`;
 const fontFamily = (key) => G.fonts?.[key]?.family || key || 'Georgia, serif';
 
 function playMusic(m) { if (m && 'track' in m) audio.play(m.track, m); }
@@ -81,45 +82,189 @@ function go(target, guard = 0) {
   S.panel = i; settle(guard);
 }
 
+// ---------------- world variant (warm -> night) ----------------
+// The whole world sours at once: settings and character poses swap together.
+// meta.variants: [{ if: {truth_found: true}, variant: 'night' }]; a scene can force one with `variant`.
+const chapterOf = (sid) => (G.chapters || []).find((c) => c.scenes.includes(sid));
+
+function worldVariant() {
+  if (scene()?.variant) return scene().variant;
+  return (G.meta.variants || []).find((r) => test(r.if))?.variant || null;
+}
+
+function settingFor(p) {
+  const base = G.settings?.[p.setting || scene().setting] || {};
+  const v = worldVariant();
+  return v && base.variants?.[v] ? { ...base, ...base.variants[v] } : base;
+}
+
+// ---------------- dialog portraits ----------------
+// One portrait at a time, chosen by the speaking line; crossfades when it changes.
+// pose = line.pose > thoughtPose (thought lines) > scene.poses > chapter.poses > defaultPose, then variant remap
+const $portrait = el('div', 'portraits');
+let portraitKey = null;
+
+function portraitFor(line) {
+  const p = panel();
+  if (!line || p?.cg || p?.black) return null;
+  const isThought = !line.speaker && line.style === 'thought';
+  const who = line.portrait ?? line.speaker ?? (isThought ? G.meta.thoughtSpeaker : null);
+  const ch = G.characters?.[who];
+  if (!ch?.portrait || !ch.sprites) return null;   // no portrait config = name-only dialog
+  const chap = chapterOf(S.scene);
+  let pose = line.pose ?? (isThought ? ch.thoughtPose : null) ?? scene().poses?.[who] ?? chap?.poses?.[who] ?? ch.defaultPose ?? 'neutral';
+  const allowed = ch.poseChapters?.[pose];
+  if (allowed && !allowed.includes(chap?.id)) {
+    console.warn(`[hansen] ${who}:${pose} is only allowed in ${allowed.join(', ')} (now ${chap?.id}); using ${ch.defaultPose}`);
+    pose = ch.defaultPose ?? 'neutral';
+  }
+  pose = ch.variants?.[worldVariant()]?.[pose] ?? pose;
+  const url = ch.sprites[pose];
+  return url ? { who, pose, url, side: ch.portrait.side || 'left', height: ch.portrait.height || 60 } : null;
+}
+
+function setPortrait(pt) {
+  const key = pt ? `${pt.who}:${pt.pose}` : null;
+  if (key === portraitKey) return;
+  portraitKey = key;
+  const ms = (G.meta.portraitFade ?? 0.2) * 1000;
+  $portrait.style.setProperty('--pfade', `${ms}ms`);
+  for (const old of [...$portrait.children]) { old.classList.remove('on'); setTimeout(() => old.remove(), ms); }
+  $stage.classList.toggle('has-portrait', !!pt);
+  if (!pt) return;
+  const box = el('div', `portrait side-${pt.side}`);
+  box.style.height = `${pt.height}%`;
+  const img = el('img'); img.src = pt.url; img.alt = G.characters[pt.who]?.name || pt.who;
+  box.append(img); $portrait.append(box);
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on')));
+}
+
+// ---------------- background layers ----------------
+// Each background = still image + optional living layers. Stillness is the default.
+function bgLayers(cam, st, p) {
+  const bgUrl = p.bg ?? st.bg;
+  if (bgUrl) { const b = el('img', 'bg'); b.src = bgUrl; b.alt = ''; if (st.focus) b.style.objectPosition = st.focus; cam.append(b); }
+  if (st.sky?.texture && st.sky?.mask) {           // sky strip drifting sideways, masked to the sky shape
+    const s = el('div', 'sky');
+    s.style.backgroundImage = cssUrl(st.sky.texture);
+    s.style.backgroundSize = `200% ${st.sky.height ?? 40}%`;
+    s.style.setProperty('--mask', cssUrl(st.sky.mask));
+    s.style.setProperty('--sky-dur', `${st.sky.speed ?? 60}s`);
+    cam.append(s);
+  }
+  if (st.shimmer) { const s = el('img', 'shimmer'); s.src = st.shimmer; s.alt = ''; cam.append(s); }   // same frame, alt light: crossfades
+  if (st.stars) { const s = el('img', 'stars'); s.src = st.stars; s.alt = ''; cam.append(s); }
+  if (st.glow) { const g = el('img', 'glow'); g.src = st.glow; g.alt = ''; cam.append(g); }
+  if (st.dust) {                                    // a few motes drifting in the light
+    const d = el('div', 'dust'), r = st.dust;
+    for (let i = 0; i < (r.count ?? 14); i++) {
+      const m = el('i');
+      m.style.left = `${r.x + Math.random() * r.w}%`; m.style.top = `${r.y + Math.random() * r.h}%`;
+      m.style.animationDelay = `${-Math.random() * 14}s`; m.style.animationDuration = `${10 + Math.random() * 8}s`;
+      d.append(m);
+    }
+    cam.append(d);
+  }
+  if (st.mist) cam.append(el('div', 'mist'));
+  if (st.ambient) cam.classList.add(`amb-${st.ambient}`);   // e.g. cold-flicker
+}
+
+// Place a CG inside the frame. view = {x,y,w,h} in % of the image: that rect fills the frame (page scroll beats).
+function placeCG(frame, img, p) {
+  if (!p.view) { img.style.inset = '0'; img.style.width = img.style.height = '100%'; img.style.objectFit = p.fit || 'cover'; return; }
+  const fit = () => {
+    const fw = frame.clientWidth, fh = frame.clientHeight, iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!fw || !iw) return;
+    const v = p.view, vw = iw * v.w / 100, vh = ih * v.h / 100;
+    const s = Math.max(fw / vw, fh / vh);
+    img.style.width = `${iw * s}px`; img.style.height = `${ih * s}px`;
+    img.style.left = `${(fw - vw * s) / 2 - iw * v.x / 100 * s}px`;
+    img.style.top = `${(fh - vh * s) / 2 - ih * v.y / 100 * s}px`;
+  };
+  img.addEventListener('load', fit);
+  requestAnimationFrame(fit);               // after the frame is in the DOM and has a size
+  addEventListener('resize', fit);
+}
+
+// Panel animation: push | flicker | cold-flicker | glow | punch | strands (an array combines them; keep it to one per scene)
+function applyFx(frame, cam, fx) {
+  if (Array.isArray(fx)) return fx.forEach((x) => applyFx(frame, cam, x));
+  if (!fx) return;
+  const f = typeof fx === 'string' ? { type: fx } : fx;
+  if (f.type === 'push') {
+    cam.style.transition = `transform ${f.duration ?? 8}s ${f.ease || 'cubic-bezier(.3,0,.2,1)'}`;
+    cam.style.transformOrigin = f.origin || 'center';
+    requestAnimationFrame(() => requestAnimationFrame(() => { cam.style.transform = `scale(${f.scale ?? 1.05})`; }));
+  } else if (f.type === 'flicker' || f.type === 'cold-flicker') {
+    cam.classList.add(`amb-${f.type}`);
+  } else if (f.type === 'glow') {
+    const g = el('div', 'fx-glow');
+    g.style.left = `${f.x ?? 50}%`; g.style.top = `${f.y ?? 50}%`; g.style.width = g.style.height = `${f.r ?? 15}%`;
+    g.style.transitionDuration = `${f.duration ?? 2.5}s`;
+    cam.append(g); setTimeout(() => g.classList.add('on'), (f.delay ?? 1) * 1000);
+  } else if (f.type === 'punch') {
+    cam.classList.add('fx-punch'); frame.append(el('div', 'fx-flash'));
+  } else if (f.type === 'strands') {
+    const s = el('div', 'fx-strands');
+    s.innerHTML = [0, 1, 2, 3].map((i) => `<svg viewBox="0 0 40 200" style="left:${18 + i * 19}%;animation-delay:${-i * 2.3}s"><path d="M20 0 C 5 50, 35 100, 18 200" /></svg>`).join('');
+    cam.append(s);
+  }
+}
+
 // ---------------- rendering ----------------
+let autoTimer = null;
+
 function render() {
-  const sc = scene(), p = panel(), setting = G.settings?.[p.setting || sc.setting] || {};
+  const p = panel(), st = settingFor(p);
   busy = false;
+  clearTimeout(autoTimer);
   $stage.innerHTML = '';
   $stage.style.setProperty('--aspect', G.meta.aspect || '2/3');
 
-  const wrap = el('div', `layout-${p.layout || 'full'}`);
+  const wrap = el('div', `layout-${p.cg || p.black ? 'full' : p.layout || 'full'}`);
   const frame = el('div', `frame in-${p.anim?.in || 'fade'}`);
   frame.style.setProperty('--dur', `${p.anim?.duration ?? 0.8}s`);
+  const cam = el('div', 'cam');
+  frame.append(cam);
 
-  const bgUrl = p.bg ?? setting.bg;
-  if (bgUrl) { const b = el('img', 'bg' + (p.anim?.kenburns ? ' kenburns' : '')); b.src = bgUrl; b.alt = ''; frame.append(b); }
-  if (p.image) { const a = el('img', 'art'); a.src = p.image; a.alt = ''; a.style.objectFit = p.imageFit || 'cover'; frame.append(a); }
-
-  const sprites = el('div', 'sprites');
-  for (const s of p.sprites || []) {
-    const ch = G.characters?.[s.char] || {};
-    const url = ch.sprites?.[s.pose || 'neutral'];
-    const x = { left: 25, center: 50, right: 75 }[s.pos] ?? parseFloat(s.pos ?? 50);
-    let node;
-    if (url) { node = el('img', `sprite in-${s.anim || 'fade'}${s.flip ? ' flip' : ''}`); node.src = url; }
-    else if (DEV) node = el('div', 'sprite-missing', `${esc(ch.name || s.char)}<br>${esc(s.pose || 'neutral')}`);
-    if (!node) continue;
-    node.style.left = `${x}%`; if (s.scale) node.style.height = `${88 * s.scale}%`;
-    sprites.append(node);
+  if (p.black) {
+    // hard cut to black: nothing on screen
+  } else if (p.cg) {
+    // CG takeover: the illustration replaces background, sprites and portraits
+    const a = el('img', 'cg'); a.src = p.cg; a.alt = ''; cam.append(a); placeCG(frame, a, p);
+  } else {
+    bgLayers(cam, st, p);
+    if (p.image) { const a = el('img', 'art'); a.src = p.image; a.alt = ''; a.style.objectFit = p.imageFit || 'cover'; cam.append(a); }
+    const sprites = el('div', 'sprites');
+    for (const s of p.sprites || []) {
+      const ch = G.characters?.[s.char] || {};
+      const url = ch.sprites?.[s.pose || ch.defaultPose || 'neutral'];
+      const x = { left: 25, center: 50, right: 75 }[s.pos] ?? parseFloat(s.pos ?? 50);
+      let node;
+      if (url) { node = el('img', `sprite in-${s.anim || 'fade'}${s.flip ? ' flip' : ''}`); node.src = url; }
+      else if (DEV) node = el('div', 'sprite-missing', `${esc(ch.name || s.char)}<br>${esc(s.pose || 'neutral')}`);
+      if (!node) continue;
+      node.style.left = `${x}%`; if (s.scale) node.style.height = `${88 * s.scale}%`;
+      sprites.append(node);
+    }
+    cam.append(sprites);
+    frame.append(el('div', `tint tint-${p.filter?.tint ?? st.tint ?? 'none'}`));
+    const tone = el('div', 'tone'); tone.style.setProperty('--tone', p.filter?.screentone ?? st.screentone ?? 0); frame.append(tone);
   }
-  frame.append(sprites);
-
-  const tint = p.filter?.tint ?? setting.tint ?? 'none';
-  frame.append(el('div', `tint tint-${tint}`));
-  const tone = el('div', 'tone'); tone.style.setProperty('--tone', p.filter?.screentone ?? setting.screentone ?? 0); frame.append(tone);
   document.body.classList.toggle('warp', !!(p.filter?.warp ?? (S.flags.truth_found && G.meta.warpAfterTruth)));
 
   wrap.append(frame);
-  $stage.append(wrap);
+  $stage.append(wrap, $portrait);
+  if (p.cg || p.black) setPortrait(null);
+  applyFx(frame, cam, p.fx);
 
   playMusic(p.music);
   if (p.sfx) audio.sfx(p.sfx);
+
+  if (p.auto) {   // timed beat (no click needed): e.g. fade in, hold, move on
+    const here = `${S.scene}|${S.panel}`;
+    autoTimer = setTimeout(() => { if (`${S.scene}|${S.panel}` === here && !busy) go(p.goto || null); }, p.auto * 1000);
+  }
 
   renderLine();
   if (DEV) renderDev();
@@ -129,6 +274,7 @@ function renderLine() {
   $stage.querySelector('.text')?.remove();
   const p = panel(), line = p.lines?.[S.line];
   if (!line) return showChoices();
+  setPortrait(portraitFor(line));
   const style = { ...(G.styles?.[line.style || (line.speaker ? 'dialog' : 'narration')] || {}), ...(p.text || {}), ...(line.css || {}) };
   const box = el('div', `text pos-${line.position || style.position || 'bottom'} box-${style.box || 'dark'}${style.align === 'center' ? ' align-center' : ''}`);
   box.style.fontFamily = fontFamily(style.font || G.meta.defaultFont);
@@ -171,6 +317,7 @@ function advance() {
   if (!G || busy || $stage.querySelector('.screen')) return;
   if (typing) return typing.finish();
   const p = panel();
+  if (p.auto && !p.lines?.length) return;   // timed beats play out; clicks don't skip them
   if (S.line < (p.lines?.length || 0) - 1) { S.line++; save(); return renderLine(); }
   if (p.choices?.length && showChoices()) return;
   go(p.goto || null);
@@ -178,6 +325,7 @@ function advance() {
 
 // ---------------- screens ----------------
 function titleScreen() {
+  setPortrait(null);
   const saved = localStorage.getItem(SAVE_KEY);
   const seen = seenEndings();
   const s = el('div', 'screen');
@@ -198,6 +346,7 @@ function start(fresh) {
 }
 
 function showEnding(id) {
+  setPortrait(null);
   if (id) { const seen = new Set(seenEndings()); seen.add(id); localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); }
   localStorage.removeItem(SAVE_KEY);
   const s = el('div', 'screen');
