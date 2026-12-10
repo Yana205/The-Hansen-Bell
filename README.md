@@ -2,6 +2,8 @@
 
 Gothic visual novel. Static web game: no build step, runs on GitHub Pages / Vercel / any static host.
 
+Play: https://yanaifraimov.itch.io/hansen-bell
+
 ```
 index.html            the game
 editor.html           live editor (panels, text, layout, fonts, animations, music) with live preview
