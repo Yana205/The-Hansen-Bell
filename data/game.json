@@ -967,12 +967,19 @@
           "lines": [
             {
               "style": "thought",
-              "text": "I never opened the records. I have no reason to be afraid of him. I go toward the bell.",
+              "text": "I have no reason to be afraid of him. I go toward the bell, the way every patient here has gone.",
               "pose": "neutral",
+              "draft": true
+            },
+            {
+              "speaker": "lorenz",
+              "text": "There you are. Come closer, Miriam. It will not hurt.",
+              "pause": 1.2,
+              "heavy": true,
               "draft": true
             }
           ],
-          "goto": "scene:e1_embrace"
+          "goto": "scene:e2_harvest"
         },
         {
           "id": "s6p5_knowing",
@@ -989,19 +996,25 @@
             },
             {
               "speaker": "lorenz",
-              "text": "You read them. I can see it in your face.",
+              "text": "You read them. I can see it in your face. And still you came.",
               "pause": 1.2,
+              "heavy": true,
+              "draft": true
+            },
+            {
+              "speaker": "lorenz",
+              "text": "No one has ever come to me knowing.",
               "heavy": true,
               "draft": true
             }
           ],
-          "goto": "scene:e2_harvest"
+          "goto": "scene:e1_embrace"
         }
       ]
     },
     "e1_embrace": {
       "title": "Ending I - The Embrace",
-      "note": "No truth. Dialog stops.",
+      "note": "Truth found (records), went to him anyway. Dialog stops.",
       "music": {
         "track": "still_doll",
         "fade": 4
@@ -1040,7 +1053,7 @@
     },
     "e2_harvest": {
       "title": "Ending II - The Harvest",
-      "note": "Truth found.",
+      "note": "The easy ending: followed the bell without the truth.",
       "music": {
         "track": "musicbox",
         "fade": 3
@@ -1067,12 +1080,12 @@
           "musicWarp": 0
         },
         {
-          "id": "e2p2_page",
+          "id": "e2p2_hold",
           "cg": "assets/cg-ending2-page.jpg",
           "xfade": 1.4,
           "fx": {
             "type": "nudge",
-            "delay": 2
+            "delay": 2.5
           },
           "views": [
             {
@@ -1082,7 +1095,7 @@
                 "w": 100,
                 "h": 72
               },
-              "hold": 3,
+              "hold": 2.5,
               "warp": 1,
               "layer": {
                 "track": "heartbeat",
@@ -1092,36 +1105,13 @@
             },
             {
               "view": {
-                "x": 5,
-                "y": 74.5,
-                "w": 44.5,
-                "h": 25.5
+                "x": 8,
+                "y": 18,
+                "w": 70,
+                "h": 42
               },
-              "dur": 4.5,
-              "hold": 2.2,
-              "warp": 2
-            },
-            {
-              "view": {
-                "x": 52.5,
-                "y": 74.5,
-                "w": 42.5,
-                "h": 25.5
-              },
-              "dur": 3.5,
-              "hold": 2.2,
-              "warp": 3
-            },
-            {
-              "view": {
-                "x": 0,
-                "y": 0,
-                "w": 100,
-                "h": 100,
-                "fit": "contain"
-              },
-              "dur": 4.5,
-              "hold": 2.5,
+              "dur": 6,
+              "warp": 3,
               "layer": {
                 "track": "heartbeat",
                 "fade": 1.5,
@@ -1129,26 +1119,64 @@
               }
             }
           ],
-          "auto": 22.4
+          "auto": 8.5
         },
         {
           "id": "e2p3_rip",
           "cg": "assets/cg-harvest-rip.jpg",
-          "xfade": 1.2,
-          "stopMusicAfter": 5.35,
+          "xfade": 1.4,
+          "stopMusicAfter": 8.35,
           "fx": {
             "type": "harvest",
-            "from": 0.62,
-            "approach": 5,
+            "from": 0.6,
+            "approach": 8,
             "close": 2.1,
-            "ms": 110,
-            "flash": 160,
+            "ms": 160,
+            "flash": 200,
             "x": 32,
             "y": 57,
-            "drainDelay": 2.4,
-            "drain": 3
+            "drain": 0
           },
-          "auto": 11,
+          "auto": 9.5
+        },
+        {
+          "id": "e2p4_her",
+          "cg": "assets/cg-ending2-herface.jpg",
+          "cut": true,
+          "fx": {
+            "type": "push",
+            "scale": 1.04,
+            "duration": 10
+          },
+          "auto": 1.5
+        },
+        {
+          "id": "e2p5_his",
+          "cg": "assets/cg-ending2-hisface.jpg",
+          "cut": true,
+          "fx": {
+            "type": "push",
+            "scale": 1.04,
+            "duration": 10
+          },
+          "auto": 1.5
+        },
+        {
+          "id": "e2p6_page",
+          "cg": "assets/cg-ending2-page.jpg",
+          "xfade": 2,
+          "views": [
+            {
+              "view": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100,
+                "fit": "contain"
+              }
+            }
+          ],
+          "auto": 2.5,
           "goto": "end:ending2"
         }
       ]
@@ -1354,13 +1382,13 @@
   "endings": {
     "ending1": {
       "title": "ENDING I - THE EMBRACE",
-      "hint": "Follow the bell, knowing nothing.",
-      "cause": "You followed the bell without ever reading the records. You trusted him, and he held you. Over his shoulder, the cellar door stood open."
+      "hint": "Read the records in the ward. Then follow the bell anyway.",
+      "cause": "You read the records and went to him anyway. No one had ever come to him knowing, so he held you instead. Over his shoulder, the cellar door stood open."
     },
     "ending2": {
       "title": "ENDING II - THE HARVEST",
-      "hint": "Read the records. Then follow the bell.",
-      "cause": "You read the records in the ward, then followed the bell anyway. He saw that you knew. He could not let you be 'discharged'."
+      "hint": "Follow the bell.",
+      "cause": "You followed the bell without knowing what the records hide, like every patient before you. He took what he came for."
     },
     "ending3": {
       "title": "SECRET ENDING - DAWN",

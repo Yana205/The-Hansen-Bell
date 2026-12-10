@@ -292,8 +292,10 @@ function applyFx(frame, cam, fx) {
       if (f.type === 'harvest') {                   // the only red in the game, then it drains to black
         const red = el('div', 'fx-red'); red.style.left = `${f.x ?? 50}%`; red.style.top = `${f.y ?? 50}%`;
         cam.querySelector('.plate').append(red);
-        const drain = el('div', 'fx-drain'); drain.style.setProperty('--drain', `${f.drain ?? 3}s`); frame.append(drain);
-        later(() => drain.classList.add('on'), (f.drainDelay ?? 2) * 1000);
+        if (f.drain) {                              // optional: drain to black (off = the moment holds until the player moves on)
+          const drain = el('div', 'fx-drain'); drain.style.setProperty('--drain', `${f.drain}s`); frame.append(drain);
+          later(() => drain.classList.add('on'), (f.drainDelay ?? 2) * 1000);
+        }
       }
     };
     if (approach) {
@@ -377,7 +379,7 @@ function burstSVG(mode = 'black', seed = 7) {
 }
 
 // ---------------- rendering ----------------
-function clearText() { $stage.querySelectorAll('.text, .choices').forEach((n) => n.remove()); }
+function clearText() { stopTyping(); $stage.querySelectorAll('.text, .choices').forEach((n) => n.remove()); }
 
 function render({ fromBlack = false, fadeIn } = {}) {
   const p = panel(), st = settingFor(p);
@@ -447,7 +449,10 @@ function snapshot() {
   syncBack();
 }
 
+if (DEV) window.__hb = () => ({ scene: S?.scene, panel: panel()?.id, line: S?.line, expected: panel()?.lines?.[S?.line]?.text ?? null });
+
 function renderLine() {
+  stopTyping();
   $stage.querySelector('.text')?.remove();
   const p = panel(), line = p.lines?.[S.line];
   if (line || !p.lines?.length) snapshot();
@@ -471,17 +476,25 @@ function renderLine() {
   const go_ = () => type(body, line.text || '', line.speed ?? G.meta.textSpeed ?? 25, box, () => {
     if (line.heavy) holdUntil = Date.now() + (G.meta.heavyHold ?? 1.5) * 1000;   // let it land
   });
-  if (line.pause) { typing = { finish: () => {}, timer: null }; const me = line; later(() => { if (panel()?.lines?.[S.line] === me) { typing = null; go_(); } }, line.pause * 1000); }
-  else go_();
+  if (line.pause) {   // a beat of silence before the words; a click skips the wait
+    stopTyping();
+    const hold = { timer: null }; typing = hold;
+    const start = () => { if (typing === hold && panel()?.lines?.[S.line] === line) { typing = null; go_(); } };
+    hold.finish = start;
+    later(start, line.pause * 1000);
+  } else go_();
 }
 
+// Each line owns its typewriter: an older one can never stop, finish or overwrite a newer line.
+function stopTyping() { if (typing?.timer) clearInterval(typing.timer); typing = null; }
 function type(node, text, cps, box, done) {
-  clearInterval(typing?.timer);
-  const finish = () => { clearInterval(typing?.timer); node.textContent = text; box.classList.add('cursor'); typing = null; done?.(); };
-  if (!cps || cps <= 0) { typing = null; return finish(); }
+  stopTyping();
+  const me = { timer: null };
+  me.finish = () => { clearInterval(me.timer); node.textContent = text; box.classList.add('cursor'); if (typing === me) typing = null; done?.(); };
+  if (!cps || cps <= 0) return me.finish();
   let i = 0;
-  typing = { finish };
-  typing.timer = setInterval(() => { node.textContent = text.slice(0, ++i); if (i >= text.length) finish(); }, 1000 / cps);
+  typing = me;
+  me.timer = setInterval(() => { node.textContent = text.slice(0, ++i); if (i >= text.length) me.finish(); }, 1000 / cps);
 }
 
 function showChoices() {
@@ -559,7 +572,7 @@ function goBack() {
   if (!canGoBack()) return;
   history.pop();                                   // where we are
   const prev = history.pop();                      // where we go (it is pushed again when shown)
-  clearTimers(); typing = null; holdUntil = 0; waitUntil = 0; armed = null;
+  clearTimers(); stopTyping(); holdUntil = 0; waitUntil = 0; armed = null;
   const sceneChanged = prev.scene !== S.scene;
   S.scene = prev.scene; S.panel = prev.panel; S.line = prev.line; S.flags = { ...prev.flags };
   if (sceneChanged) { sceneStart = performance.now(); playMusic(scene().music); }
@@ -621,7 +634,7 @@ function showEnding(id) {
   const found = seenEndings().length, total = Object.keys(G.endings || {}).length;
   s.append(el('div', 'small', `Endings found: ${found} / ${total}`));
   const b = menuButton('Back to the menu', () => { audio.play(null, { fade: 1.5 }); titleScreen(); }, 'secondary');
-  s.append(b); $stage.append(s);
+  s.append(b); $stage.append(s); syncBack();
 }
 
 function showError(msg) { console.error('[hansen]', msg); toast(msg); }

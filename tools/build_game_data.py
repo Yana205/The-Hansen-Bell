@@ -157,28 +157,36 @@ G['scenes'] = {
                                   {'id': 'cellar', 'type': 'down', 'x': 33, 'y': 40, 'w': 9, 'h': 20, 'goto': 'scene:x1_cistern', 'set': {'wentDown': True}, 'hint': 4.5, 'every': 7, 'label': 'Go down the cellar stairs'}],
                      'lines': [T('DRAFT: At the end of the corridor, where the bell still hums, he is waiting. On the left, the cellar stairs go down into the dark.'),
                                T("DRAFT: Lev said: don't go toward it. Go down.", pose='looking', **H)]},
+                    # The Harvest is the easy ending: follow the bell without knowing. The Embrace needs the records first.
                     {'id': 's6p4_toward', 'if': {'truth': False},
-                     'lines': [T("DRAFT: I never opened the records. I have no reason to be afraid of him. I go toward the bell.", pose='neutral')], 'goto': 'scene:e1_embrace'},
+                     'lines': [T("DRAFT: I have no reason to be afraid of him. I go toward the bell, the way every patient here has gone.", pose='neutral'),
+                               L('lorenz', 'DRAFT: There you are. Come closer, Miriam. It will not hurt.', pause=1.2, **H)], 'goto': 'scene:e2_harvest'},
                     {'id': 's6p5_knowing', 'if': {'truth': True},
                      'lines': [T("DRAFT: I read the records. I know what 'discharged' means. I go toward the bell anyway.", pose='teary', **H),
-                               L('lorenz', "DRAFT: You read them. I can see it in your face.", pause=1.2, **H)], 'goto': 'scene:e2_harvest'}]},
-    'e1_embrace': {'title': 'Ending I - The Embrace', 'note': 'No truth. Dialog stops.',
+                               L('lorenz', 'DRAFT: You read them. I can see it in your face. And still you came.', pause=1.2, **H),
+                               L('lorenz', 'DRAFT: No one has ever come to me knowing.', **H)], 'goto': 'scene:e1_embrace'}]},
+    'e1_embrace': {'title': 'Ending I - The Embrace', 'note': 'Truth found (records), went to him anyway. Dialog stops.',
                    'music': {'track': 'still_doll', 'fade': 4},
                    'panels': [dict(almost, id='e1p1_almost'),
                               {'id': 'e1p2_hold', 'cg': A + 'cg-ending2-page.jpg', 'view': hold_view, 'xfade': 1.2, 'auto': 4.2, 'goto': 'end:ending1'}]},
-    'e2_harvest': {'title': 'Ending II - The Harvest', 'note': 'Truth found.',
+    'e2_harvest': {'title': 'Ending II - The Harvest', 'note': 'The easy ending: followed the bell without the truth.',
                    'music': {'track': 'musicbox', 'fade': 3}, 'onEnter': {'set': {}},
                    'panels': [dict(almost, id='e2p1_almost', musicWarp=0),
-                              {'id': 'e2p2_page', 'cg': A + 'cg-ending2-page.jpg', 'xfade': 1.4, 'fx': {'type': 'nudge', 'delay': 2},
-                               'views': [{'view': hold_view, 'hold': 3, 'warp': 1, 'layer': {'track': 'heartbeat', 'fade': 2, 'volume': 0.7}},
-                                         {'view': {'x': 5, 'y': 74.5, 'w': 44.5, 'h': 25.5}, 'dur': 4.5, 'hold': 2.2, 'warp': 2},     # slow scroll down to her face
-                                         {'view': {'x': 52.5, 'y': 74.5, 'w': 42.5, 'h': 25.5}, 'dur': 3.5, 'hold': 2.2, 'warp': 3},  # across to his
-                                         {'view': {'x': 0, 'y': 0, 'w': 100, 'h': 100, 'fit': 'contain'}, 'dur': 4.5, 'hold': 2.5,      # pull back: the whole page
-                                          'layer': {'track': 'heartbeat', 'fade': 1.5, 'volume': 1}}],
-                               'auto': 3 + 4.5 + 2.2 + 3.5 + 2.2 + 4.5 + 2.5},
-                              {'id': 'e2p3_rip', 'cg': A + 'cg-harvest-rip.jpg', 'xfade': 1.2, 'stopMusicAfter': 5.35,
-                               'fx': {'type': 'harvest', 'from': 0.62, 'approach': 5, 'close': 2.1, 'ms': 110, 'flash': 160, 'x': 32, 'y': 57, 'drainDelay': 2.4, 'drain': 3},
-                               'auto': 11, 'goto': 'end:ending2'}]},
+                              # the hold: the lullaby bends over a heartbeat; his fingers tighten
+                              {'id': 'e2p2_hold', 'cg': A + 'cg-ending2-page.jpg', 'xfade': 1.4, 'fx': {'type': 'nudge', 'delay': 2.5},
+                               'views': [{'view': hold_view, 'hold': 2.5, 'warp': 1, 'layer': {'track': 'heartbeat', 'fade': 2, 'volume': 0.7}},
+                                         {'view': {'x': 8, 'y': 18, 'w': 70, 'h': 42}, 'dur': 6, 'warp': 3, 'layer': {'track': 'heartbeat', 'fade': 1.5, 'volume': 1}}],
+                               'auto': 8.5},
+                              # the rip: seen from afar, the camera creeps in slowly, the close-up slams, red at her chest,
+                              # the heartbeat stops mid-beat. Then it holds. No fade, no timer: the player decides when to look away.
+                              {'id': 'e2p3_rip', 'cg': A + 'cg-harvest-rip.jpg', 'xfade': 1.4, 'stopMusicAfter': 8.35,
+                               'fx': {'type': 'harvest', 'from': 0.6, 'approach': 8, 'close': 2.1, 'ms': 160, 'flash': 200, 'x': 32, 'y': 57, 'drain': 0},
+                               'auto': 9.5},
+                              # after: her fright, his face, then the whole page at once
+                              {'id': 'e2p4_her', 'cg': A + 'cg-ending2-herface.jpg', 'cut': True, 'fx': {'type': 'push', 'scale': 1.04, 'duration': 10}, 'auto': 1.5},
+                              {'id': 'e2p5_his', 'cg': A + 'cg-ending2-hisface.jpg', 'cut': True, 'fx': {'type': 'push', 'scale': 1.04, 'duration': 10}, 'auto': 1.5},
+                              {'id': 'e2p6_page', 'cg': A + 'cg-ending2-page.jpg', 'xfade': 2,
+                               'views': [{'view': {'x': 0, 'y': 0, 'w': 100, 'h': 100, 'fit': 'contain'}}], 'auto': 2.5, 'goto': 'end:ending2'}]},
     'x1_cistern': {'title': 'Secret: the cistern', 'setting': 'cistern', 'next': 'x2_dawn',
                    'note': 'Reached by going down instead of toward the bell (scene 6). The music box tells the truth.',
                    'panels': [
@@ -209,10 +217,10 @@ G['scenes'] = {
 }
 
 G['endings'] = {
-    'ending1': {'title': 'ENDING I - THE EMBRACE', 'hint': 'Follow the bell, knowing nothing.',
-                'cause': 'You followed the bell without ever reading the records. You trusted him, and he held you. Over his shoulder, the cellar door stood open.'},
-    'ending2': {'title': 'ENDING II - THE HARVEST', 'hint': 'Read the records. Then follow the bell.',
-                'cause': "You read the records in the ward, then followed the bell anyway. He saw that you knew. He could not let you be 'discharged'."},
+    'ending1': {'title': 'ENDING I - THE EMBRACE', 'hint': 'Read the records in the ward. Then follow the bell anyway.',
+                'cause': 'You read the records and went to him anyway. No one had ever come to him knowing, so he held you instead. Over his shoulder, the cellar door stood open.'},
+    'ending2': {'title': 'ENDING II - THE HARVEST', 'hint': 'Follow the bell.',
+                'cause': "You followed the bell without knowing what the records hide, like every patient before you. He took what he came for."},
     'ending3': {'title': 'SECRET ENDING - DAWN', 'hint': "Listen to Lev. When the bell rings, go down.",
                 'cause': "You believed Lev and went down instead of toward the bell. The cistern told you the truth, and the little door under the stairs let you both out."},
 }
