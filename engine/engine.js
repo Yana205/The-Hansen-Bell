@@ -152,7 +152,7 @@ function portraitFor(line) {
   }
   pose = ch.variants?.[worldVariant()]?.[pose] ?? pose;
   const url = ch.sprites[pose];
-  return url ? { who, pose, url, side: ch.portrait.side || 'left', height: ch.portrait.height || 60, enter: line.enter } : null;
+  return url ? { who, pose, url, side: ch.portrait.side || 'left', height: ch.portrait.height || 60, enter: line.enter, fade: ch.fade } : null;
 }
 
 function setPortrait(pt, fadeSecs) {
@@ -160,7 +160,7 @@ function setPortrait(pt, fadeSecs) {
   if (key === portraitKey) return;
   const sameWho = portraitKey && pt && portraitKey.split(':')[0] === pt.who;
   portraitKey = key;
-  const ms = (fadeSecs ?? panel()?.portraitFade ?? G.meta.portraitFade ?? 0.2) * 1000;
+  const ms = (fadeSecs ?? panel()?.portraitFade ?? pt?.fade ?? G.meta.portraitFade ?? 0.2) * 1000;   // a character can change expression more softly
   $portrait.style.setProperty('--pfade', `${ms}ms`);
   for (const old of [...$portrait.children]) { old.classList.remove('on'); setTimeout(() => old.remove(), ms); }
   $stage.classList.toggle('has-portrait', !!pt);
@@ -242,7 +242,7 @@ function bgLayers(plate, st, p) {
 // views = [{view, dur, hold, warp, layer}]: a slow camera scroll across one page (e.g. hold -> her face -> his face -> zoom out).
 function placeCG(plate, img, p) {
   const views = p.views || (p.view ? [{ view: p.view }] : null);
-  if (!views) { img.style.inset = '0'; img.style.width = img.style.height = '100%'; img.style.objectFit = p.fit || 'cover'; return; }
+  if (!views) { img.style.inset = '0'; img.style.width = img.style.height = '100%'; img.style.objectFit = p.fit || 'cover'; if (p.focus) img.style.objectPosition = p.focus; return; }
   let cur = views[0].view;
   const fit = () => {
     const fw = plate.clientWidth, fh = plate.clientHeight, iw = img.naturalWidth, ih = img.naturalHeight;

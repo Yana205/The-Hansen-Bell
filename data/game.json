@@ -135,14 +135,18 @@
       "thoughtPose": "wistful",
       "poseChapters": {
         "teary": [
-          "ch3"
+          "ch3",
+          "secret"
         ],
         "crying": [
-          "ch3"
+          "ch3",
+          "secret"
         ]
       },
+      "fade": 0.45,
       "sprites": {
         "neutral": "assets/sprite-miriam-neutral.png",
+        "looking": "assets/sprite-miriam-looking.png",
         "melancholy": "assets/sprite-miriam-melancholy.png",
         "teary": "assets/sprite-miriam-teary.png",
         "crying": "assets/sprite-miriam-crying.png",
@@ -429,6 +433,7 @@
             {
               "style": "thought",
               "text": "A little door under the stairs, half sunk into the ground. Locked. But someone keeps its hinges oiled.",
+              "pose": "looking",
               "draft": true
             }
           ],
@@ -481,6 +486,7 @@
             {
               "style": "thought",
               "text": "A music box. A lullaby I have never heard, and somehow know.",
+              "pose": "looking",
               "heavy": true,
               "draft": true
             }
@@ -522,6 +528,7 @@
             {
               "speaker": "miriam",
               "text": "Only if you'll let me.",
+              "pose": "looking",
               "draft": true
             }
           ],
@@ -577,6 +584,7 @@
             {
               "style": "thought",
               "text": "He doesn't look seventeen. He doesn't look any age at all.",
+              "pose": "melancholy",
               "draft": true
             }
           ]
@@ -723,6 +731,7 @@
             {
               "style": "thought",
               "text": "Discharged. They never left.",
+              "pose": "melancholy",
               "pause": 1.6,
               "heavy": true,
               "draft": true
@@ -813,6 +822,7 @@
             {
               "speaker": "miriam",
               "text": "The little door at the gate. I saw it this morning.",
+              "pose": "looking",
               "draft": true
             },
             {
@@ -868,6 +878,7 @@
             {
               "style": "thought",
               "text": "I should be afraid. I am not, and that frightens me more.",
+              "pose": "melancholy",
               "draft": true
             }
           ]
@@ -923,6 +934,7 @@
             {
               "style": "thought",
               "text": "Lev said: don't go toward it. Go down.",
+              "pose": "looking",
               "heavy": true,
               "draft": true
             }
@@ -937,6 +949,7 @@
             {
               "style": "thought",
               "text": "I never opened the records. I have no reason to be afraid of him. I go toward the bell.",
+              "pose": "neutral",
               "draft": true
             }
           ],
@@ -951,6 +964,7 @@
             {
               "style": "thought",
               "text": "I read the records. I know what 'discharged' means. I go toward the bell anyway.",
+              "pose": "teary",
               "heavy": true,
               "draft": true
             },
@@ -1179,6 +1193,7 @@
             {
               "style": "thought",
               "text": "Discharged. They never left. And Lev has been waiting thirteen years for someone to go down instead.",
+              "pose": "teary",
               "pause": 1.6,
               "silence": 3,
               "heavy": true,
@@ -1229,6 +1244,7 @@
             {
               "speaker": "miriam",
               "text": "You told me to. I believed you.",
+              "pose": "looking",
               "draft": true
             }
           ]
@@ -1270,6 +1286,26 @@
               "style": "thought",
               "text": "Then let that be enough.",
               "pause": 0.8,
+              "heavy": true,
+              "draft": true
+            }
+          ]
+        },
+        {
+          "id": "x2p4b_tears",
+          "cg": "assets/cg-miriam-tears-lev.jpg",
+          "focus": "50% 12%",
+          "xfade": 1.4,
+          "fx": {
+            "type": "push",
+            "scale": 1.03,
+            "duration": 9
+          },
+          "lines": [
+            {
+              "speaker": "miriam",
+              "text": "I'm not crying because I'm afraid. Come with me, Lev. Now, before they ring it again.",
+              "pause": 0.6,
               "heavy": true,
               "draft": true
             }
