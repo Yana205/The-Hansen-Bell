@@ -105,7 +105,9 @@ G['scenes'] = {
                                                   L('miriam', "DRAFT: Only if you'll let me.", pose='looking')],
                           'choices': [{'label': 'Ask about the bandages', 'set': {'levTrust': True}, 'goto': 's3p3_hands'},
                                       {'label': 'Let it go', 'goto': 's3p4_letgo'}]},
-                         {'id': 's3p3_hands', 'cg': A + 'cg-lev-hands-loose.jpg', 'fit': 'contain', 'cut': True,
+                         {'id': 's3p3_hands', 'cg': A + 'cg-lev-hands-loose.jpg', 'cut': True,
+                          # fills the width, then the camera drifts slowly down the strip: sleeve, bandaged hands, the bandage coming loose
+                          'views': [{'view': {'x': 0, 'y': 22, 'w': 100, 'h': 34}, 'hold': 1.5}, {'view': {'x': 0, 'y': 60, 'w': 100, 'h': 34}, 'dur': 13}],
                           'lines': [L('lev', "DRAFT: It doesn't hurt. That's the strange part. It never has."),
                                     L('lev', 'DRAFT: I came here in eighty-seven. I was seventeen.', pause=1.0, **H)], 'goto': 's3p5'},
                          {'id': 's3p4_letgo', 'lines': [L('lev', 'DRAFT: Kind of you. Or careful.', pose='smile')]},

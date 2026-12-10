@@ -549,8 +549,27 @@
         {
           "id": "s3p3_hands",
           "cg": "assets/cg-lev-hands-loose.jpg",
-          "fit": "contain",
           "cut": true,
+          "views": [
+            {
+              "view": {
+                "x": 0,
+                "y": 22,
+                "w": 100,
+                "h": 34
+              },
+              "hold": 1.5
+            },
+            {
+              "view": {
+                "x": 0,
+                "y": 60,
+                "w": 100,
+                "h": 34
+              },
+              "dur": 13
+            }
+          ],
           "lines": [
             {
               "speaker": "lev",
